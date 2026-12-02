@@ -1,0 +1,1 @@
+export default function Home(){return <main style={{padding:'64px',fontFamily:'system-ui'}}><h1>林里工作坊 · 账号存储</h1><p>这是工作坊服务端使用的私有服务。</p><p>请前往 <a href="https://linleework.auspex-ai.cn/">林里工作坊</a> 注册或登录。</p></main>}
