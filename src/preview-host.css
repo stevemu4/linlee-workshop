@@ -1,0 +1,30 @@
+:root{
+  --paper:#F2F5F1; --surface:#FFFFFF; --sunk:#EAF0E9; --ink:#16241B; --muted:#5D6C62; --faint:#8C998F; --line:#DCE4DB; --line-strong:#C3CFC4;
+  --green:#029B35; --green-ink:#01782A; --green-soft:#E1F2E6; --lemon:#F5CF2E; --lemon-ink:#2A2406; --lemon-soft:#FFF5CC;
+  --good:#1E8A3C; --warn:#9C6B00; --bad:#C2412D; --warn-soft:#FFF2D2; --bad-soft:#FBE5E0;
+  --board:#16241B; --board-ink:#F2F5F1; --board-muted:#A9B8AE;
+  --viz-forecast:#029B35; --viz-bench-1:#2A78D6; --viz-bench-2:#C0399A; --viz-bench-3:#9B5A1A; --viz-target-bg:#F5CF2E; --viz-target-opacity:.22;
+  --mp-kit:#D8C79A;
+  --font-body:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+  --font-num:var(--font-body);
+  --r:12px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#0F1712; --surface:#16211A; --sunk:#1C2A21; --ink:#E5EDE7; --muted:#9DADA2; --faint:#6F8076; --line:#2A3B30; --line-strong:#3A4E41;
+  --green:#2EC060; --green-ink:#66DA8E; --green-soft:#183B25; --lemon:#E8C432; --lemon-ink:#1F1A03; --lemon-soft:#3A3315;
+  --good:#4CC46D; --warn:#E3B13C; --bad:#F07A63; --warn-soft:#3A3015; --bad-soft:#3C1F1A;
+  --board:#0A110D; --board-ink:#E5EDE7; --board-muted:#8FA196;
+  --viz-forecast:#2EC060; --viz-bench-1:#5B9EEE; --viz-bench-2:#DC6CBE; --viz-bench-3:#C08040; --viz-target-bg:#E8C432; --viz-target-opacity:.16; --mp-kit:#7D6F45; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#0F1712; --surface:#16211A; --sunk:#1C2A21; --ink:#E5EDE7; --muted:#9DADA2; --faint:#6F8076; --line:#2A3B30; --line-strong:#3A4E41;
+  --green:#2EC060; --green-ink:#66DA8E; --green-soft:#183B25; --lemon:#E8C432; --lemon-ink:#1F1A03; --lemon-soft:#3A3315;
+  --good:#4CC46D; --warn:#E3B13C; --bad:#F07A63; --warn-soft:#3A3015; --bad-soft:#3C1F1A;
+  --board:#0A110D; --board-ink:#E5EDE7; --board-muted:#8FA196;
+  --viz-forecast:#2EC060; --viz-bench-1:#5B9EEE; --viz-bench-2:#DC6CBE; --viz-bench-3:#C08040; --viz-target-bg:#E8C432; --viz-target-opacity:.16; --mp-kit:#7D6F45; color-scheme:dark}
+
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--font-body); }
+button { border: 0; font: inherit; }
+.studio-shell { height: min(900px, 92dvh); }
+@media(max-width:650px) { .studio-shell { height: calc(100dvh - 16px); } }
