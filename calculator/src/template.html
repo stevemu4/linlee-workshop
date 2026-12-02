@@ -1,0 +1,969 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%23029B35%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2214%22%20fill%3D%22%23F5CF2E%22%2F%3E%3C%2Fsvg%3E">
+<title>林里新品测算台 v2.5.4</title>
+<style>
+:root{
+  --paper:#F2F5F1; --surface:#FFFFFF; --sunk:#EAF0E9; --ink:#16241B; --muted:#5D6C62; --faint:#8C998F; --line:#DCE4DB; --line-strong:#C3CFC4;
+  --green:#029B35; --green-ink:#01782A; --green-soft:#E1F2E6; --lemon:#F5CF2E; --lemon-ink:#2A2406; --lemon-soft:#FFF5CC;
+  --good:#1E8A3C; --warn:#9C6B00; --bad:#C2412D; --warn-soft:#FFF2D2; --bad-soft:#FBE5E0;
+  --board:#16241B; --board-ink:#F2F5F1; --board-muted:#A9B8AE;
+  --viz-forecast:#029B35; --viz-bench-1:#2A78D6; --viz-bench-2:#C0399A; --viz-bench-3:#9B5A1A; --viz-target-bg:#F5CF2E; --viz-target-opacity:.22;
+  --mp-kit:#D8C79A;
+  --font-body:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+  --font-num:var(--font-body);
+  --r:12px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#0F1712; --surface:#16211A; --sunk:#1C2A21; --ink:#E5EDE7; --muted:#9DADA2; --faint:#6F8076; --line:#2A3B30; --line-strong:#3A4E41;
+  --green:#2EC060; --green-ink:#66DA8E; --green-soft:#183B25; --lemon:#E8C432; --lemon-ink:#1F1A03; --lemon-soft:#3A3315;
+  --good:#4CC46D; --warn:#E3B13C; --bad:#F07A63; --warn-soft:#3A3015; --bad-soft:#3C1F1A;
+  --board:#0A110D; --board-ink:#E5EDE7; --board-muted:#8FA196;
+  --viz-forecast:#2EC060; --viz-bench-1:#5B9EEE; --viz-bench-2:#DC6CBE; --viz-bench-3:#C08040; --viz-target-bg:#E8C432; --viz-target-opacity:.16; --mp-kit:#7D6F45; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#0F1712; --surface:#16211A; --sunk:#1C2A21; --ink:#E5EDE7; --muted:#9DADA2; --faint:#6F8076; --line:#2A3B30; --line-strong:#3A4E41;
+  --green:#2EC060; --green-ink:#66DA8E; --green-soft:#183B25; --lemon:#E8C432; --lemon-ink:#1F1A03; --lemon-soft:#3A3315;
+  --good:#4CC46D; --warn:#E3B13C; --bad:#F07A63; --warn-soft:#3A3015; --bad-soft:#3C1F1A;
+  --board:#0A110D; --board-ink:#E5EDE7; --board-muted:#8FA196;
+  --viz-forecast:#2EC060; --viz-bench-1:#5B9EEE; --viz-bench-2:#DC6CBE; --viz-bench-3:#C08040; --viz-target-bg:#E8C432; --viz-target-opacity:.16; --mp-kit:#7D6F45; color-scheme:dark}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font-body);font-size:14px;line-height:1.55;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{margin:0;font-weight:650;text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit}
+.num{font-variant-numeric:tabular-nums}
+:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+[hidden]{display:none!important}
+.wrap{max-width:1320px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0px)) 56px}
+
+/* ---- 顶栏 ---- */
+.top{display:flex;align-items:center;gap:8px 20px;flex-wrap:wrap;padding:14px 0 12px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.mark{width:28px;height:28px;border-radius:50%;background:var(--lemon);box-shadow:inset 0 0 0 5px var(--green);flex:none}
+.brand b{font-size:16px;letter-spacing:.02em}
+.asof{font-size:12px;color:var(--faint)}
+.tabs{display:flex;gap:2px;flex-wrap:wrap;margin-left:auto}
+.tab{border:0;background:none;padding:7px 12px;border-radius:999px;color:var(--muted);cursor:pointer;font-weight:600;white-space:nowrap;flex:none}
+.tab[aria-selected="true"]{background:var(--ink);color:var(--paper)}
+.tab:hover:not([aria-selected="true"]){background:var(--sunk);color:var(--ink)}
+
+/* ---- 项目条：全页唯一的高亮色块 ---- */
+.strip{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;background:var(--lemon);color:var(--lemon-ink);border-radius:14px;padding:9px 10px 9px 10px;margin-bottom:16px}
+.strip-lv{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--green);color:#fff;font-family:var(--font-num);font-weight:700;font-size:19px;flex:none}
+.strip-lv.x{background:var(--lemon-ink);color:var(--lemon);font-size:12px;width:auto;padding:0 10px;border-radius:999px;font-family:var(--font-body)}
+.strip-name{font-size:17px;font-weight:700;min-width:0;overflow-wrap:anywhere}
+.strip-tag{font-size:12px;font-weight:600;border:1.5px solid currentColor;border-radius:999px;padding:1px 8px;opacity:.8;white-space:nowrap}
+.strip-date{display:flex;align-items:baseline;gap:8px;font-weight:600;white-space:nowrap}
+.strip-count{font-family:var(--font-num);font-size:13px;background:var(--lemon-ink);color:var(--lemon);border-radius:999px;padding:1px 9px}
+.strip-tools{display:flex;align-items:center;gap:6px;margin-left:auto;flex-wrap:wrap}
+.strip-save{font-size:12px;opacity:.72;white-space:nowrap}
+.strip-save.bad{opacity:1;color:#8E1F0E;font-weight:700}
+.strip .sbtn{border:0;background:color-mix(in srgb,var(--lemon-ink) 10%,transparent);color:var(--lemon-ink);border-radius:12px;padding:6px 11px;font-weight:650;cursor:pointer}
+.strip .sbtn:hover{background:color-mix(in srgb,var(--lemon-ink) 18%,transparent)}
+.strip select.sbtn{max-width:190px;appearance:auto}
+
+/* ---- 通用 ---- */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;min-width:0}
+.card-h{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin-bottom:12px}
+.card-h h2{font-size:15px}
+.card-h .aside{margin-left:auto;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.sub{font-size:12px;color:var(--faint)}
+.lbl{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+.inp{width:100%;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:7px 10px;min-width:0}
+.inp:focus{border-color:var(--green);outline:none;box-shadow:0 0 0 3px var(--green-soft)}
+textarea.inp{resize:vertical}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fgrid .full{grid-column:1/-1}
+.unit-in{position:relative;display:block}
+.unit-in .inp{padding-right:30px}
+.unit-in i{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-style:normal;font-size:12px;color:var(--faint);pointer-events:none}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:7px 12px;cursor:pointer;font-weight:600;white-space:nowrap}
+.btn:hover{border-color:var(--green);color:var(--green-ink)}
+.btn.pri{background:var(--green);border-color:var(--green);color:#fff}
+.btn.pri:hover{filter:brightness(1.06);color:#fff}
+.btn.sm{padding:4px 10px;font-size:12.5px}
+.btn.ghost{border-color:transparent;background:none;color:var(--muted)}
+.btn.ghost:hover{color:var(--green-ink);background:var(--green-soft)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.seg{display:inline-flex;background:var(--sunk);border-radius:20px;padding:4px;gap:3px;flex-wrap:wrap}
+.seg button{border:0;background:none;padding:5px 11px;border-radius:999px;cursor:pointer;color:var(--muted);font-weight:600;font-size:13px}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px color-mix(in srgb,var(--ink) 14%,transparent)}
+.tog{display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px}
+.tog input{accent-color:var(--green);width:16px;height:16px;margin:0}
+.lv{display:inline-grid;place-items:center;min-width:20px;height:18px;font-weight:700;font-size:11px;border-radius:5px;padding:0 4px;background:var(--ink);color:var(--paper)}
+.lv.S{background:var(--green);color:#fff}.lv.B{background:var(--muted);color:var(--paper)}.lv.x{background:var(--sunk);color:var(--faint)}
+.tg{font-size:11px;border:1px solid var(--line);border-radius:5px;padding:0 5px;color:var(--muted);white-space:nowrap}
+.fl{font-size:11px;color:var(--warn);font-weight:700}
+.pill{display:inline-block;font-size:11.5px;font-weight:700;border-radius:999px;padding:1px 8px}
+.pill.good{background:var(--green-soft);color:var(--good)}.pill.warn{background:var(--warn-soft);color:var(--warn)}.pill.bad{background:var(--bad-soft);color:var(--bad)}
+.est{color:var(--faint);font-size:11px;margin-left:3px}
+.risk{color:var(--bad);font-weight:700}
+.note{font-size:13px;border-radius:8px;padding:8px 12px;background:var(--warn-soft);color:var(--ink)}
+.note.bad{background:var(--bad-soft)}
+.note.ok{background:var(--green-soft)}
+.empty{padding:28px 16px;text-align:center;color:var(--muted)}
+.empty b{display:block;color:var(--ink);font-size:15px;margin-bottom:4px}
+details>summary{cursor:pointer;list-style:none}
+details>summary::-webkit-details-marker{display:none}
+details>summary::before{content:"";display:inline-block;width:6px;height:6px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:rotate(-45deg);margin:0 9px 2px 2px;transition:transform .15s;opacity:.6}
+details[open]>summary::before{transform:rotate(45deg)}
+.fold{border-top:1px solid var(--line);margin-top:14px;padding-top:10px}
+.fold>summary{font-size:13px;font-weight:600;color:var(--muted)}
+.fold[open]>summary{margin-bottom:12px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{font-size:12px;color:var(--muted);font-weight:600;background:var(--sunk)}
+td.r,th.r{text-align:right}
+tbody tr:last-child td{border-bottom:0}
+.scroll{overflow:auto;max-width:100%;border:1px solid var(--line);border-radius:10px}
+.scroll table{min-width:100%}
+.scroll:focus-visible{outline:2px solid var(--green)}
+.toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:9px 18px;border-radius:999px;font-size:13px;z-index:200;max-width:calc(100vw - 32px)}
+.menu{position:relative}
+.menu>summary::before{display:none}
+.menu-list{position:absolute;right:0;top:calc(100% + 6px);z-index:30;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:6px;min-width:168px;box-shadow:0 10px 30px color-mix(in srgb,var(--ink) 14%,transparent);display:grid}
+.menu-list button,.menu-list label{border:0;background:none;text-align:left;padding:8px 10px;border-radius:7px;cursor:pointer;font-weight:500;white-space:nowrap}
+.menu-list button:hover,.menu-list label:hover{background:var(--sunk)}
+.file-hidden{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+
+/* ---- 项目首页 ---- */
+.home{max-width:980px;margin:24px auto 0}
+.home h1{font-size:26px;margin-bottom:4px}
+.home-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:20px;margin-top:20px;align-items:start}
+.pform{display:grid;gap:14px}
+.choice{display:flex;gap:6px;flex-wrap:wrap}
+.choice label{position:relative}
+.choice input{position:absolute;opacity:0;pointer-events:none}
+.choice span{display:inline-block;border:1px solid var(--line);border-radius:9px;padding:6px 14px;cursor:pointer;font-weight:600;color:var(--muted);background:var(--surface)}
+.choice input:checked+span{border-color:var(--green);background:var(--green-soft);color:var(--green-ink)}
+.choice input:focus-visible+span{outline:2px solid var(--green);outline-offset:2px}
+.choice.lvl span{min-width:48px;text-align:center;font-family:var(--font-num);font-size:16px}
+.perr{color:var(--bad);margin:0;min-height:1.2em;font-size:13px}
+.plist{display:grid;gap:8px;max-height:460px;overflow:auto}
+.popen{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 10px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:10px 12px;cursor:pointer;width:100%}
+.popen:hover{border-color:var(--green)}
+.popen b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.popen small{grid-column:2/4;color:var(--muted);font-size:12px}
+.popen .when{font-size:12px;color:var(--faint)}
+.popen.on{border-color:var(--green);background:var(--green-soft)}
+dialog{border:0;border-radius:16px;padding:20px;background:var(--surface);color:var(--ink);width:min(440px,calc(100vw - 32px));box-shadow:0 20px 60px color-mix(in srgb,#000 30%,transparent)}
+dialog::backdrop{background:color-mix(in srgb,#000 35%,transparent)}
+.dlg-foot{display:flex;gap:8px;justify-content:space-between;align-items:center;margin-top:6px;flex-wrap:wrap}
+
+/* ---- 目标测算 ---- */
+.calc{display:grid;grid-template-columns:minmax(320px,380px) minmax(0,1fr);gap:16px;align-items:start}
+.side{display:grid;gap:16px;min-width:0}
+@media(min-width:961px){.side{position:sticky;top:12px;max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;padding-right:2px}}
+.results{display:grid;gap:16px;min-width:0}
+.rec{background:var(--sunk);border-radius:10px;padding:10px 12px;margin-bottom:12px}
+.rec-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
+.rec-h b{color:var(--ink)}
+.rec-h .btn{margin-left:auto}
+.rec ol{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:4px}
+.rec li{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:0 6px;align-items:center;font-size:13px}
+.rec li .rn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rec li .rg{color:var(--muted);font-size:12.5px}
+.rec li .why{grid-column:2/4;display:flex;gap:6px;flex-wrap:wrap}
+.rec li em{font-style:normal;font-size:11px;color:var(--green-ink)}
+.rec li em.w{color:var(--warn)}
+.bfilter{display:grid;grid-template-columns:minmax(0,1.3fr) repeat(3,minmax(0,.9fr));gap:6px;margin-bottom:8px}
+.bfilter .inp{padding:5px 8px;font-size:13px}
+.blist{max-height:340px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+.bi{display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line);cursor:pointer}
+.bi:last-child{border-bottom:0}
+.bi:hover{background:var(--sunk)}
+.bi.on{background:var(--green-soft)}
+.bi input{accent-color:var(--green);margin:0}
+.bi .nm{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bi .meta{grid-column:2/4;display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--muted)}
+.bi .v{font-family:var(--font-num);font-size:15px;font-weight:600;text-align:right}
+.bi.dis{opacity:.45;cursor:not-allowed}
+.bset{display:grid;grid-template-columns:minmax(0,1fr) 64px 70px 74px;gap:6px;align-items:center;font-size:12.5px}
+.bset+.bset{margin-top:6px}
+.bset .inp{padding:4px 6px;font-size:12.5px}
+.bset.h{color:var(--faint);font-size:11.5px}
+.batch-plan{align-items:end;margin:14px 0 4px;grid-template-columns:150px auto minmax(0,1fr)}
+@media(max-width:640px){.batch-plan{grid-template-columns:1fr}}
+.batch-plan .tog{padding-bottom:8px}
+.batch-plan .sub{padding-bottom:8px}
+td.press{font-weight:600}
+.prod{border:1px solid var(--line);border-radius:10px;padding:10px;display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:6px 8px;font-size:12.5px}
+.prod+.prod{margin-top:8px}
+.prod .inp{padding:5px 7px;font-size:12.5px}
+.prod .wide{grid-column:1/-1}
+.prod .pn{display:flex;gap:6px;align-items:center}
+.prod .pn .inp{font-weight:600}
+.prod .x{border:0;background:none;color:var(--faint);cursor:pointer;font-size:16px;line-height:1;padding:2px 4px}
+.prod .x:hover{color:var(--bad)}
+.prod small{color:var(--muted);line-height:1.5}
+.prod small.w{color:var(--warn)}
+.prod .merge{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.prod .merge .chip{display:inline-flex;align-items:center;gap:2px;font-size:12px;background:var(--sunk);border-radius:6px;padding:2px 4px 2px 8px}
+.prod .merge select{flex:1 1 160px}
+.prod-act{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.full-line{margin-top:10px;font-size:13px;color:var(--muted)}
+.full-line b{color:var(--ink);font-family:var(--font-num)}
+.marks{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr));align-items:start}
+.mk{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.mk h4{margin:0 0 6px;font-size:13.5px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.mk h4 small{font-weight:400;color:var(--muted)}
+.mk ul{margin:0;padding:0;list-style:none;display:grid;gap:4px;font-size:12.5px}
+.mk li{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.mk li .t{font-size:11.5px;padding:1px 6px;border-radius:5px;background:var(--sunk);color:var(--muted)}
+.mk li .t.stockout{background:var(--bad-soft);color:var(--bad)}
+.mk li .t.clearance{background:var(--lemon-soft);color:var(--ink)}
+.mk li .t.spike{background:var(--warn-soft);color:var(--warn)}
+.mk li span.n{color:var(--muted)}
+.mk li button{margin-left:auto}
+.mk .small-inp{width:56px}
+.bset span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.model-line{font-size:13px;color:var(--muted);margin-bottom:10px}
+.submit-box{margin:16px 0 4px;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--sunk)}
+.submit-row{display:flex;gap:8px;align-items:end;flex-wrap:wrap;margin-bottom:10px}
+.submit-row label{flex:1 1 220px}
+.submit-box .inp{background:var(--surface)}
+.link-btn{border:0;background:none;padding:0;margin-left:10px;color:var(--green-ink);font:inherit;font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.model-line b{color:var(--ink);font-family:var(--font-num);font-size:15px}
+.r-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.r-top .aside{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.period-picker{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.period-picker label{display:flex;align-items:center;gap:6px}
+.period-picker .inp{width:72px;padding:4px 8px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 28px;align-items:end}
+.hero-k{font-size:13px;color:var(--muted);font-weight:600}
+.hero-v{font-family:var(--font-num);font-size:56px;line-height:1;font-weight:700;letter-spacing:-.01em;margin:6px 0 8px}
+.hero-v small{font-size:22px;margin-left:4px;color:var(--muted);font-weight:600}
+.hero-s{font-size:13px;color:var(--muted)}
+.facts{display:flex;gap:36px;justify-content:flex-end;margin:0 0 6px}
+.facts dt{font-size:12.5px;color:var(--muted);margin-bottom:8px}
+.facts dd{margin:0;display:flex;align-items:baseline;gap:4px;white-space:nowrap}
+.facts dd b{font-family:var(--font-num);font-size:26px;line-height:1;font-weight:600;letter-spacing:.01em}
+.facts dd span{font-size:13px;color:var(--muted)}
+.ladder{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:18px}
+.step{position:relative;overflow:hidden;background:var(--sunk);border-radius:10px;padding:9px 12px 12px;min-width:0}
+.step span{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);font-weight:600}
+.step span em{font-style:normal;font-size:11px;font-weight:700;color:var(--lemon-ink);background:var(--lemon);border-radius:4px;padding:0 5px}
+.step b{display:block;font-family:var(--font-num);font-size:20px;line-height:1.15;font-weight:700;margin-top:4px}
+.step b small{font-family:var(--font-body);font-size:12px;color:var(--muted);font-weight:500;margin-left:2px}
+.step>small{display:block;font-size:11.5px;color:var(--faint);margin-top:2px}
+.step i{position:absolute;left:0;bottom:0;height:4px;background:var(--line-strong);border-radius:0 2px 2px 0}
+.step.base{background:var(--lemon-soft)}
+.step.base i{background:var(--lemon)}
+.back-line{margin-top:10px;font-size:13px}
+.hz{margin-top:18px}
+.hz table{font-size:12.5px;min-width:560px}
+.hz th,.hz td{text-align:right;padding:8px 8px}
+.hz th:first-child,.hz td:first-child{text-align:left}
+.hz thead th{cursor:pointer}
+.hz td{cursor:pointer;font-family:var(--font-num);font-size:14px}
+.hz .on{background:var(--lemon-soft);color:var(--ink);font-weight:700}
+.hz thead th.on{background:var(--lemon);color:var(--lemon-ink)}
+.hz .x{display:block;font-size:10px;color:var(--warn);font-weight:500}
+.hz-foot{margin:8px 0 0;font-size:12px;color:var(--muted)}
+.warn-line{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:14px;font-size:12.5px}
+.warn-line .chip{background:var(--warn-soft);color:var(--warn);border-radius:6px;padding:2px 8px;font-weight:600}
+.warn-line .chip.bad{background:var(--bad-soft);color:var(--bad)}
+.warn-line details{flex-basis:100%}
+.warn-line summary{color:var(--muted)}
+.warn-line ul{margin:8px 0 0;padding-left:18px;color:var(--muted);line-height:1.8}
+.chart-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.chart-h h2{font-size:15px}
+.chart-h .seg{margin-left:auto}
+.chart-note{font-size:12px;color:var(--faint);margin:0 0 6px}
+.chart{position:relative;min-width:0;overflow:hidden}
+.chart svg{width:100%;height:auto;display:block}
+.chart .ax{fill:var(--faint);font-size:11px;font-family:var(--font-body)}
+.chart .grid line{stroke:var(--line)}
+.chart .end-label{fill:var(--ink);font-family:var(--font-body);font-size:12px}
+.chart .target-region{fill:var(--viz-target-bg);opacity:var(--viz-target-opacity)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:16px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}
+/* 一页看懂 */
+.story{container-type:inline-size}
+.story-h{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:12px}
+/* 算式：每店每天 × 门店 × 天数 × 杯均价 = GMV */
+.story-eq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 0}
+.eq-g{display:flex;align-items:stretch;min-width:0}
+.eq-g.total{grid-column:1/-1}
+.eq-o{flex:none;width:22px;display:grid;place-items:center;font-family:var(--font-num);font-size:18px;color:var(--muted)}
+.eq-t{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;padding:9px 10px;background:var(--surface);display:flex;flex-direction:column}
+.eq-t .k{font-size:12px;color:var(--muted);font-weight:600}
+.eq-t .v{font-family:var(--font-num);font-size:25px;line-height:1.15;font-weight:700;margin-top:2px;overflow-wrap:anywhere}
+.eq-t .v small{font-family:var(--font-body);font-size:13px;font-weight:600;color:var(--muted);margin-left:3px;letter-spacing:0}
+.eq-t .d{font-size:11.5px;color:var(--muted);line-height:1.4;margin-top:auto;padding-top:3px;min-height:1.4em;overflow-wrap:anywhere}
+.eq-g.total .eq-t{background:var(--lemon-soft);border-color:color-mix(in srgb,var(--lemon) 60%,transparent)}
+.eq-g.total .eq-t .d{color:var(--muted);font-weight:600}
+.eq-g.src .eq-t{border-color:color-mix(in srgb,var(--green) 45%,var(--line));box-shadow:inset 0 2px 0 var(--green)}
+.story-note{margin:8px 0 16px;font-size:13px;color:var(--muted);max-width:78ch;text-wrap:pretty}
+.story-cap{margin:0 0 6px;font-size:13px;color:var(--muted);min-height:1.55em}
+.story-cap b{color:var(--ink);font-weight:650;margin-right:8px}
+.story-cov-note{font-size:12px;color:var(--muted);margin:7px 0 0}
+.story-st{font-size:13.5px;font-weight:650;margin:0 0 8px}
+.story-foot{margin:16px 0 0;padding-top:12px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted);text-wrap:pretty}
+@container (min-width:730px){.story-eq{grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,1.25fr)}.eq-g.total{grid-column:auto}.eq-t .v{font-size:29px}}
+.story-k{display:inline-block;font-size:11.5px;font-weight:700;color:var(--green-ink);background:var(--green-soft);border-radius:5px;padding:1px 7px;margin-bottom:6px}
+.story-h h2{font-size:20px;line-height:1.35;font-family:var(--font-num);letter-spacing:.01em}
+.story-h .btn{flex:none}
+.story-body{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:1100px){.story-body{grid-template-columns:1fr}}
+.story-chart svg{width:100%;height:auto;display:block;overflow:visible}
+.story-chart .ax{fill:var(--faint);font-size:11px;font-family:var(--font-body)}
+.story-chart .ax.faint{font-size:10px;opacity:.85}
+.story-chart .grid line{stroke:var(--line)}
+.story-chart .sm-ghost{stroke:var(--muted);stroke-width:1.4;stroke-dasharray:4 4;opacity:.8}
+.story-chart .sm-mark .out{fill:var(--warn-soft);opacity:.9}
+.story-chart .sm-mark .clr{fill:var(--bad-soft);opacity:.9}
+.story-chart .sm-mt{fill:var(--warn);font-size:10.5px;font-weight:700;paint-order:stroke;stroke:var(--surface);stroke-width:3.5px;stroke-linejoin:round}
+.story-chart .sm-ev line{stroke:var(--warn);stroke-width:1.2;stroke-dasharray:3 3}
+.story-chart .sm-ev text{fill:var(--warn);font-size:11px;font-weight:600;paint-order:stroke;stroke:var(--surface);stroke-width:4px;stroke-linejoin:round}
+.story-chart .sm-pill{transition:opacity .4s ease}
+.story-chart .sm-pill.hide{opacity:0}
+.story-chart .sm-pill line{stroke:var(--line-strong);stroke-dasharray:2 3}
+.story-chart .sm-pill circle{fill:var(--surface);stroke:var(--ink);stroke-width:1.5}
+.story-chart .sm-pill rect{fill:var(--lemon-soft);stroke:color-mix(in srgb,var(--lemon) 70%,transparent)}
+.story-chart .sm-pill .pl{fill:var(--muted);font-size:10.5px;font-weight:600}
+.story-chart .sm-pill .pv{fill:var(--ink);font-size:13px;font-weight:700;font-family:var(--font-num)}
+.story-chart .sm-b rect{fill:var(--sunk);stroke:var(--line)}
+.story-chart .sm-b.b1 rect{fill:color-mix(in srgb,var(--sunk) 55%,var(--line))}
+.story-chart .sm-b text{fill:var(--muted);font-size:11px;font-weight:600}
+.story-chart .sm-hol line{stroke:var(--muted);stroke-width:1.2}
+.story-chart .sm-hol text{fill:var(--muted);font-size:10.5px;font-weight:600;paint-order:stroke;stroke:var(--surface);stroke-width:3.5px;stroke-linejoin:round}
+.story-chart .sm-hol.now line{stroke:var(--green-ink)}.story-chart .sm-hol.now text{fill:var(--green-ink)}
+.story-chart .sm-cov .ct{fill:var(--ink);font-size:12px;font-weight:700}
+.story-chart .sm-cov .cb{stroke:var(--line)}
+.story-chart .sm-cov .cl{fill:none;stroke:var(--faint);stroke-width:1;opacity:.7}
+.story-chart .sm-cov .ca{fill:none;stroke:var(--muted);stroke-width:2}
+.story-chart .sm-cov .cm{stroke:var(--green);stroke-width:2.2}
+.story-chart .sm-cov .cf{stroke:var(--green);stroke-width:1;stroke-dasharray:3 3;opacity:.7}
+.story-chart .sm-cov .cd{fill:var(--surface);stroke:var(--muted);stroke-width:1.5}
+.story-legend i.hatch{height:10px;background:repeating-linear-gradient(45deg,var(--muted) 0 2px,transparent 2px 5px)}
+.story-legend i.dash{height:0;border-top:2px dashed var(--muted);border-radius:0}
+.story-legend i.out{height:10px;background:var(--warn-soft);border:1px solid color-mix(in srgb,var(--warn) 30%,transparent)}
+.story-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.st{border:1px solid var(--line);border-radius:10px;background:var(--surface);transition:opacity .35s ease,border-color .35s ease,background .35s ease}
+.st.off{opacity:.42}.st.off .wf i{opacity:0}
+.st.cur{border-color:var(--green);background:var(--green-soft)}
+.st-b{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:10px;align-items:start;width:100%;border:0;background:none;padding:9px 11px 6px;text-align:left;font:inherit;color:inherit;cursor:pointer;border-radius:10px}
+.st:not(.cur):hover{border-color:var(--line-strong)}.st.off:hover{opacity:.8}
+.st.total:hover{border-color:var(--lemon)}
+.st.total.off{opacity:.85}
+.st-b:focus-visible{outline:2px solid var(--green);outline-offset:-2px}
+.st-n{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;background:var(--sunk);color:var(--muted)}
+.st.cur .st-n,.st.total .st-n{background:var(--green);color:#fff}
+.st-t b{display:block;font-size:13.5px}
+.st-t small{display:block;color:var(--muted);font-size:12px;line-height:1.45;margin-top:1px;overflow-wrap:anywhere}
+.st-v{font-family:var(--font-num);font-size:15px;font-weight:700;white-space:nowrap;padding-top:1px}
+.st.total{background:var(--lemon-soft);border-color:color-mix(in srgb,var(--lemon) 60%,transparent)}
+.st.total .st-v b{font-size:18px}
+.wf{display:block;position:relative;height:5px;margin:0 11px 8px 43px;background:var(--sunk);border-radius:3px;overflow:hidden}
+.wf i{position:absolute;top:0;bottom:0;border-radius:3px;transition:left .6s ease,width .6s ease}
+.wf .base{background:var(--muted);opacity:.55}.wf .up{background:var(--green)}.wf .down{background:var(--bad)}.wf .tot{background:var(--lemon)}
+@media (max-width:640px){.story-h{flex-direction:column;gap:10px}.story-h h2{font-size:18px}}
+@media (prefers-reduced-motion:reduce){.st,.wf i,.story-chart .sm-pill{transition:none}}
+.viz-dot{display:inline-block;width:7px;height:7px;border-radius:50%;flex:none}
+.tip{position:absolute;pointer-events:none;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 10px;font-size:12px;line-height:1.5;overflow:auto;z-index:2;box-shadow:0 6px 18px color-mix(in srgb,var(--ink) 14%,transparent)}
+.tip-row{display:flex;align-items:baseline;gap:5px;margin-top:4px}
+.tip-big{padding:6px 0;border-bottom:1px solid var(--line);margin-bottom:4px}
+.tip-big strong{display:block;font-size:17px;font-family:var(--font-num)}
+.tip-reason{border-top:1px solid var(--line);padding-top:6px;margin-top:6px;color:var(--muted);font-size:11px}
+.dcard>summary{font-size:15px;font-weight:650}
+.dcard>summary .sub{font-weight:400;margin-left:6px}
+.dcard[open]>summary{margin-bottom:12px}
+.doc-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+@media(max-width:760px){.doc-grid{grid-template-columns:minmax(0,1fr)}}
+.doc-src{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:6px}
+.doc-src li{display:flex;gap:8px;align-items:center;font-size:13px;flex-wrap:wrap}
+.doc-src li b{flex:1 1 120px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.doc-field{display:block;margin-bottom:8px}
+.doc-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0}
+.doc-status{white-space:pre-line;margin:6px 0}
+.doc-notes ul{margin:0;padding:0;list-style:none;display:grid;gap:4px;font-size:12.5px}
+.doc-notes em{font-style:normal;font-size:11.5px;padding:1px 6px;border-radius:5px;background:var(--warn-soft);color:var(--warn);margin-right:6px}
+.doc-prev-h{display:flex;align-items:center;justify-content:space-between;margin-top:16px}
+.doc-prev{max-height:560px;overflow:auto;white-space:pre-wrap;word-break:break-word}
+.tgt td.c{text-align:center}
+.tgt tr.base td{background:var(--lemon-soft);font-weight:700}
+.tgt tr.sep td{background:var(--sunk);font-size:12px;color:var(--muted);font-weight:600;padding:5px 10px}
+pre.fx{white-space:pre-wrap;font:inherit;font-size:13px;line-height:1.8;background:var(--sunk);border-radius:10px;padding:12px 14px;margin:10px 0 0;overflow-wrap:anywhere}
+.proposal{font-size:14px;line-height:1.8;overflow-wrap:anywhere}
+.proposal h4{font-size:16px}
+.proposal p{margin:6px 0}
+.p-muted{color:var(--muted);font-size:13px}
+.p-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.p-kpis>div{background:var(--sunk);border-radius:10px;padding:12px}
+.p-kpis span,.p-kpis small{display:block;color:var(--muted);font-size:12px}
+.p-kpis strong{font-size:22px;font-family:var(--font-num)}
+.p-sec{padding:14px 0;border-top:1px solid var(--line)}
+.p-sec ul{margin:6px 0;padding-left:20px}
+
+/* ---- 原料 ---- */
+.mat{display:grid;gap:16px}
+.mt-row{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap}
+.mt-big{display:flex;align-items:baseline;gap:10px 18px;flex-wrap:wrap;margin-top:14px}
+.mt-big strong{font-family:var(--font-num);font-size:40px;line-height:1;font-weight:700}
+.mt-big strong small{font-size:16px;color:var(--muted);margin-left:3px;font-weight:600}
+.mt-big span{color:var(--muted);font-size:13px}
+.daypick{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.daypick .inp{width:64px;padding:4px 8px}
+.subtabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin:0 -16px 14px;padding:0 16px;overflow-x:auto}
+.subtabs button{border:0;background:none;padding:9px 12px;cursor:pointer;color:var(--muted);font-weight:600;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.subtabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--green)}
+.subtabs button em{font-style:normal;font-family:var(--font-num);color:var(--faint);margin-left:4px}
+.ed table{width:max-content;min-width:100%}
+.ed td{padding:4px 6px}
+.ed input,.ed select{width:110px;border:1px solid transparent;border-radius:6px;padding:5px 6px;background:transparent}
+.ed input:hover,.ed select:hover{border-color:var(--line)}
+.ed input:focus,.ed select:focus{border-color:var(--green);background:var(--surface);outline:none}
+.ed input.w{width:180px}.ed input.n{width:84px;text-align:right}
+.ed th.grp{background:var(--surface);color:var(--faint);font-weight:500;font-size:11.5px;border-bottom:0;padding-bottom:0}
+.ed .del{border:0;background:none;color:var(--faint);cursor:pointer;padding:4px 8px;border-radius:6px}
+.ed .del:hover{color:var(--bad);background:var(--bad-soft)}
+.mix-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.mix-h .sub{flex-basis:100%}
+.mix input{width:90px;text-align:right}
+.mix select{width:280px;max-width:60vw}
+.board-bar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--board);color:var(--board-ink);border-radius:12px;overflow:hidden;margin-bottom:14px}
+.board-bar>div{padding:14px 16px;border-right:1px solid color-mix(in srgb,var(--board-ink) 12%,transparent);min-width:0}
+.board-bar>div:last-child{border-right:0}
+.board-bar span{display:block;font-size:12px;color:var(--board-muted)}
+.board-bar strong{display:block;font-family:var(--font-num);font-size:24px;line-height:1.25;font-weight:700}
+.board-bar small{display:block;font-size:11.5px;color:var(--board-muted);overflow-wrap:anywhere}
+.board-bar .hot{color:#FF9A85}
+.stk td{vertical-align:top}
+.stk th.grp-h{text-align:center;background:var(--surface);border-bottom:1px solid var(--line)}
+h3.mini{font-size:13.5px;margin:16px 0 8px}
+h3.mini .sub{font-weight:400;margin-left:6px}
+.stk td small{display:block;color:var(--muted);font-size:11.5px;margin-top:2px}
+.stk th small{display:block;color:var(--muted);font-size:11px;font-weight:400;margin-top:2px}
+.stk input{width:82px;border:1px solid var(--line);border-radius:6px;padding:5px 6px;background:var(--surface);text-align:right}
+.stk input:focus{border-color:var(--green);outline:none}
+.stk .miss{color:var(--faint);font-size:12px}
+.mp-legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted);margin:14px 0 6px}
+.mp-legend i{display:inline-block;width:11px;height:11px;border-radius:3px;vertical-align:-1px;margin-right:5px}
+.mp-chart svg{width:100%;max-width:1000px;min-width:640px;height:auto;display:block}
+.mp-chart text{fill:var(--ink);font-size:13px;font-family:var(--font-body)}
+.mp-chart .mut{fill:var(--muted);font-size:12px}
+.plan{display:grid;grid-template-columns:repeat(3,minmax(0,200px));gap:12px;margin-bottom:12px}
+.conclusion{font-size:14px;line-height:1.7;margin:0 0 12px;padding:10px 14px;border-radius:10px;background:var(--sunk)}
+.conclusion.bad{background:var(--bad-soft)}
+.mat-err{display:grid;gap:6px;margin-bottom:12px}
+.ocr{border:1px dashed var(--line-strong);border-radius:12px;padding:14px;margin-bottom:14px;background:var(--sunk)}
+.ocr img{display:block;max-width:100%;max-height:260px;object-fit:contain;margin:10px auto}
+.ocr-status{white-space:pre-wrap;color:var(--muted);font-size:13px;margin:8px 0 0}
+.ocr input[data-ocr-field]{width:130px}
+.ocr-row{display:flex;gap:8px;align-items:end;flex-wrap:wrap;margin-top:10px}
+
+/* ---- 其他页 ---- */
+.page{display:grid;gap:16px}
+.page-h h1{font-size:20px}
+.page-h p{margin:4px 0 0;color:var(--muted);max-width:72ch}
+.selcell{border:1px solid var(--line);border-radius:6px;padding:3px 6px;background:var(--surface)}
+.small-inp{width:86px;padding:3px 6px;border:1px solid var(--line);border-radius:6px;background:var(--surface);text-align:right}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.kpis>div{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+.kpis span{font-size:12px;color:var(--muted)}
+.kpis b{display:block;font-family:var(--font-num);font-size:32px;line-height:1.2}
+.kpis small{font-size:12px;color:var(--faint)}
+.doc{max-width:860px}
+.doc h3{font-size:15px;margin:20px 0 6px}
+.doc ul{padding-left:20px;margin:6px 0}
+.doc li{margin:4px 0}
+
+/* ---- 日期浮层 ---- */
+.date-field{position:relative;display:block}
+.date-field .inp{padding-right:40px;font-variant-numeric:tabular-nums}
+.date-toggle{position:absolute;right:5px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:30px;height:30px;padding:0;border:0;border-radius:6px;background:transparent;color:var(--green-ink);cursor:pointer}
+.date-toggle:hover{background:var(--green-soft)}
+.date-toggle svg{width:18px;height:18px}
+.date-pop{position:fixed;z-index:300;width:316px;max-width:calc(100vw - 24px);padding:14px;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 40px color-mix(in srgb,var(--ink) 18%,transparent)}
+.date-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.date-selects{display:flex;gap:4px}
+.date-selects select{border:0;border-radius:6px;background:var(--surface);padding:4px 2px;font-weight:700;font-size:15px;cursor:pointer}
+.date-arrows{display:flex;gap:4px}
+.date-nav{display:grid;place-items:center;border:1px solid var(--line);border-radius:8px;background:var(--surface);width:30px;height:30px;cursor:pointer;color:var(--muted)}
+.date-nav svg{width:16px;height:16px}
+.date-week,.date-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.date-week{margin-bottom:4px;color:var(--muted);font-size:12px;text-align:center;line-height:26px}
+.date-day{border:1px solid transparent;border-radius:8px;height:34px;background:transparent;font-size:13px;font-variant-numeric:tabular-nums;cursor:pointer}
+.date-day.outside{color:var(--faint)}
+.date-day:hover{background:var(--green-soft);color:var(--green-ink)}
+.date-day.today{border-color:var(--green);font-weight:700}
+.date-day[aria-selected="true"]{background:var(--green);color:#fff;border-color:var(--green)}
+.date-foot{display:flex;justify-content:space-between;border-top:1px solid var(--line);margin-top:10px;padding-top:8px;gap:8px}
+.date-caption{display:none}
+
+@media(max-width:960px){.calc{grid-template-columns:minmax(0,1fr)}.hero{grid-template-columns:minmax(0,1fr)}.facts{justify-content:flex-start}}
+@media(max-width:720px){
+  .home-grid{grid-template-columns:minmax(0,1fr)}
+  .board-bar{grid-template-columns:repeat(2,minmax(0,1fr))}.board-bar>div{border-bottom:1px solid color-mix(in srgb,var(--board-ink) 12%,transparent)}.board-bar>div:nth-child(2n){border-right:0}
+  .plan{grid-template-columns:1fr 1fr}
+  .kpis{grid-template-columns:1fr}
+  .p-kpis{grid-template-columns:1fr}
+}
+@media(max-width:560px){
+  .fgrid{grid-template-columns:1fr 1fr}
+  .hero-v{font-size:44px}
+  .facts{gap:22px}.facts dd b{font-size:22px}
+  .ladder{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tabs{margin-left:0;width:100%;overflow-x:auto;flex-wrap:nowrap}
+  .strip-tools{margin-left:0;width:100%}
+  .strip-name{font-size:16px}
+  .bfilter{grid-template-columns:1fr 1fr}
+  .bfilter .inp:first-child{grid-column:1/-1}
+  .mt-big strong{font-size:32px}
+}
+#fsPanel button{max-width:100%;white-space:normal;overflow-wrap:anywhere}#fsPanel textarea{max-width:100%;resize:vertical}#fsPanel a{overflow-wrap:anywhere;color:var(--green)}@media(max-width:600px){#fsInputs label{flex:1 1 100%!important}#fsInputs button{width:100%}}
+html[data-workshop] .wrap{max-width:none}
+html[data-workshop] .brand{display:none}
+html[data-workshop] .top{padding:16px 0 12px}
+html[data-workshop] .tabs{margin-left:0}
+html[data-workshop] .home{margin-top:24px}
+.workshop-briefing-button{display:none}
+html[data-workshop] .workshop-briefing-button{display:inline-block}
+:root[data-cloud-project] :is(#projHomeBtn,#projDelete,#homeRestore,label:has(#restoreRecords)){display:none}
+:root[data-cloud-project] #home .card:has(#homeList){display:none}
+/* ---------- 工作坊动效语言（与工作坊外壳 motion.css 同一套曲线和时长） ---------- */
+:root{--ease-out:cubic-bezier(.22,1,.36,1);--ease-in:cubic-bezier(.4,0,1,1);--ease-inout:cubic-bezier(.65,0,.35,1);--ease-spring:var(--ease-out);--dur-press:90ms;--dur-fast:150ms;--dur-base:220ms;--dur-slow:340ms;--dur-spring:460ms;--m-rise:6px;--m-scale:.97;--m-press:.97;interpolate-size:allow-keywords}
+@supports (transition-timing-function:linear(0,1)){:root{--ease-spring:linear(0, .0353, .122, .2363, .3611, .4846, .5989, .6999, .7854, .8552, .9103, .952, .9824, 1.0033, 1.0167, 1.0243, 1.0277, 1.0281, 1.0264, 1.0236, 1.0203, 1.0167, 1.0133, 1.0102, 1.0075, 1.0053, 1.0035, 1.0021, 1)}}
+@media (prefers-reduced-motion:reduce){:root{--m-rise:0px;--m-scale:1;--m-press:1;--dur-slow:180ms;--dur-spring:180ms}}
+@keyframes m-view-in{from{opacity:0;transform:translateY(var(--m-rise))}}
+@keyframes m-fade-in{from{opacity:0}}
+@keyframes m-pop-in{from{opacity:0;transform:translateY(calc(var(--m-rise) * -1)) scale(var(--m-scale))}}
+@keyframes m-sheet-in{from{opacity:0;transform:translateY(calc(var(--m-rise) * 2)) scale(var(--m-scale))}}
+details::details-content{block-size:0;overflow:clip;transition:block-size var(--dur-slow) var(--ease-out),content-visibility var(--dur-slow) allow-discrete}
+details[open]::details-content{block-size:auto}
+dialog[open]{animation:m-sheet-in var(--dur-slow) var(--ease-out)}
+dialog[open]::backdrop{animation:m-fade-in var(--dur-base) var(--ease-out)}
+
+/* 测算台：按钮颜色、按下回弹、页签内容、下拉菜单、提示条 */
+.tab,.btn,.bi,.seg button,.sbtn,.popen,.subtabs button,.date-day,.date-toggle{transition:background-color var(--dur-fast) var(--ease-out),color var(--dur-fast) var(--ease-out),border-color var(--dur-fast) var(--ease-out),box-shadow var(--dur-fast) var(--ease-out),transform var(--dur-spring) var(--ease-spring)}
+:is(.tab,.btn,.seg button,.sbtn,.popen,.date-day):not(:disabled):active{transform:scale(var(--m-press));transition-duration:var(--dur-press);transition-timing-function:var(--ease-out)}
+main>section:not([hidden]),[id^="tab-"]:not([hidden]),#home:not([hidden]){animation:m-view-in var(--dur-slow) var(--ease-out)}
+.menu[open]>.menu-list{transform-origin:calc(100% - 16px) -6px;animation:m-pop-in var(--dur-base) var(--ease-out)}
+details>summary::before{transition:transform var(--dur-slow) var(--ease-out)}
+.toast{border-radius:22px;animation:m-toast-in var(--dur-slow) var(--ease-out)}
+.toast.leaving{animation:m-toast-out var(--dur-fast) var(--ease-in) forwards}
+@keyframes m-toast-in{from{opacity:0;transform:translate(-50%,calc(var(--m-rise) * 2)) scale(var(--m-scale))}}
+@keyframes m-toast-out{to{opacity:0;transform:translate(-50%,var(--m-rise)) scale(var(--m-scale))}}
+.st{transition:opacity var(--dur-slow) var(--ease-out),border-color var(--dur-slow) var(--ease-out),background-color var(--dur-slow) var(--ease-out)}
+.wf i{transition:left var(--dur-slow) var(--ease-out),width var(--dur-slow) var(--ease-out)}
+.story-chart .sm-pill{transition:opacity var(--dur-base) var(--ease-out)}
+.note,.empty{animation:m-fade-in var(--dur-base) var(--ease-out)}
+.tip:not([hidden]){animation:m-fade-in var(--dur-fast) var(--ease-out)}
+@media (prefers-reduced-motion:reduce){.tab,.btn,.st,.wf i,.story-chart .sm-pill{transition-duration:0s}}
+</style>
+
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><span class="mark" aria-hidden="true"></span><b>新品测算台</b><span class="asof" id="asof"></span></div>
+    <nav class="tabs" role="tablist" aria-label="页面">
+      <button class="tab" role="tab" data-tab="calc" aria-selected="true">目标</button>
+      <button class="tab" role="tab" data-tab="materials" aria-selected="false">原料</button>
+      <button class="tab" role="tab" data-tab="lib" aria-selected="false">对标库</button>
+      <button class="tab" role="tab" data-tab="hist" aria-selected="false">历史达成</button>
+      <button class="tab" role="tab" data-tab="records" aria-selected="false">记录</button>
+      <button class="tab" role="tab" data-tab="data" aria-selected="false">口径</button>
+    </nav>
+  </header>
+
+  <!-- 项目条 -->
+  <div class="strip" id="strip" hidden>
+    <span class="strip-lv" id="stripLv"></span>
+    <span class="strip-name" id="stripName"></span>
+    <span class="strip-tag" id="stripTag"></span>
+    <span class="strip-date"><span id="stripDate"></span><span class="strip-count" id="stripCount" hidden></span></span>
+    <span class="strip-tools">
+      <span class="strip-save" id="projSave" role="status" aria-live="polite"></span>
+      <button class="sbtn" id="fsOpen" type="button">方案与复盘</button>
+      <button class="sbtn workshop-briefing-button" id="workshopBriefing" type="button">用此项目做宣讲 ↗</button>
+      <button class="sbtn" id="projEdit" type="button">编辑</button>
+      <button class="sbtn" id="projHomeBtn" type="button">全部项目</button>
+    </span>
+  </div>
+  <div id="projConflict" class="note bad" hidden style="margin-bottom:16px"></div>
+
+  <!-- 项目首页 -->
+  <section id="home" class="home" hidden>
+    <h1>这次做哪个项目？</h1>
+    <p class="sub" style="font-size:13px">先建项目，再选对标、定目标、算原料。项目和配方都自动保存在这台电脑的浏览器里。</p>
+    <div class="home-grid">
+      <div class="card"><div class="card-h"><h2>新建项目</h2></div><form id="createForm" class="pform"></form></div>
+      <div class="card"><div class="card-h"><h2>打开项目</h2><span class="aside"><button class="btn sm ghost" id="homeRestore" type="button">备份与恢复</button></span></div><div id="homeList" class="plist"></div></div>
+    </div>
+    <p style="margin-top:14px"><button class="btn" id="homeBack" type="button" hidden>回到当前项目</button></p>
+  </section>
+
+  <dialog id="editDialog" aria-labelledby="editTitle">
+    <form id="editForm" class="pform" method="dialog"></form>
+  </dialog>
+
+  <!-- ============ 目标 ============ -->
+  <section id="fsPanel" class="card" hidden aria-labelledby="fsHeading" style="margin-bottom:16px;min-width:0">
+<div class="card-h"><h2 id="fsHeading">项目资料 · 飞书方案与复盘</h2><button class="btn sm ghost" id="fsClose" type="button">收起</button></div>
+<p class="sub">分别读取方案和复盘，摘出周边、数据和投入信息，核对后保存到当前项目。可选用资料补写目标文档。</p>
+<div id="fsSaved" class="ocr-row"></div>
+<div class="ocr-row" id="fsInputs"><label><span class="lbl">资料类型</span><select id="fsKind" class="inp"><option value="plan">项目方案</option><option value="review">项目复盘</option></select></label><label style="flex:1;min-width:0"><span class="lbl">飞书文档链接</span><input id="fsUrl" class="inp" type="url" maxlength="2000" placeholder="https://…feishu.cn/docx/… 或 /wiki/…"></label><button id="fsRead" class="btn pri" type="button">读取文档</button></div>
+<p id="fsStatus" class="sub" role="status" aria-live="polite"></p>
+<button id="fsConnect" class="btn" type="button" hidden>连接飞书</button>
+<div id="fsPreview" hidden><h3 id="fsTitle"></h3><a id="fsSource" target="_blank" rel="noopener noreferrer">查看飞书原文</a><p id="fsWarnings" class="sub" style="white-space:pre-wrap"></p>
+<div class="ocr-row"><button id="fsAnalyze" class="btn pri" type="button">AI 分析方案 / 复盘</button><button id="fsAnalyzeCancel" class="btn ghost" type="button" hidden>取消分析</button></div><p id="fsAnalysisInfo" class="sub">当前为关键词摘录；点击 AI 分析，由公司 DeepSeek 理解资料、整理周边和数据。</p>
+<div id="fsNotes"></div>
+<button id="fsSave" class="btn pri" type="button">保存这份项目资料</button><button id="fsToDoc" class="btn" type="button">加入目标文档资料</button><button id="fsRemove" class="btn ghost" type="button">移除已保存的这类资料</button>
+<p class="sub">正文、表格和摘录仅保存在本机浏览器，随项目备份。图片不下载、不保存；读取使用工作坊现有飞书授权。</p>
+<details class="fold"><summary>查看原文与表格</summary><textarea id="fsText" class="inp" rows="12" readonly aria-label="飞书文档正文"></textarea><button id="fsCopy" class="btn sm" type="button">复制正文</button><div id="fsTables"></div></details></div>
+</section>
+  <section id="tab-calc" class="calc" hidden>
+    <aside class="side" aria-label="对标与参数">
+      <section class="card">
+        <div class="card-h"><h2>对标</h2><span class="sub" id="selCount"></span></div>
+        <div id="recBox"></div>
+        <div class="bfilter">
+          <input class="inp" id="bSearch" type="search" placeholder="搜项目名" aria-label="搜索对标">
+          <select class="inp" id="fLevel" aria-label="按级别筛选"></select>
+          <select class="inp" id="fTag" aria-label="按类型筛选"></select>
+          <select class="inp" id="fYear" aria-label="按年份筛选"></select>
+        </div>
+        <div class="blist" id="blist" role="group" aria-label="对标项目"></div>
+        <p class="sub" style="margin:6px 0 0">右侧是该项目实际 <span id="hintN">7</span> 天累计 GMV</p>
+      </section>
+
+      <section class="card" id="prodCard" hidden>
+        <div class="card-h"><h2>本次产品</h2><span class="sub" id="prodCount"></span></div>
+        <div id="prodList"></div>
+        <div class="prod-act"><button class="btn sm" type="button" id="prodAdd">加一个产品</button><button class="btn sm" type="button" id="prodFromSel">按勾选的对标带入单品</button></div>
+        <p class="sub" style="margin:8px 0 0">每个产品找一个历史单品参考；霸王杯这类本次没有的单品不用加。下架或断货过的单品选一个「延售参照」。</p>
+      </section>
+
+      <section class="card">
+        <div class="card-h"><h2>门店与价格</h2></div>
+        <div class="fgrid">
+          <label><span class="lbl">门店总数</span><input class="inp num" id="pStores" type="number" min="1" step="1" required></label>
+          <label><span class="lbl">参与率</span><span class="unit-in"><input class="inp num" id="pRate" type="number" step="any" min="0.01" max="100" required><i>%</i></span></label>
+          <label><span class="lbl">本次杯均价</span><span class="unit-in"><input class="inp num" id="pPrice" type="number" step="any" min="0.01"><i>元</i></span></label>
+          <label><span class="lbl">人工系数</span><span class="unit-in"><input class="inp num" id="pAdj" type="number" step="any" min="0.01" required><i>%</i></span></label>
+          <label class="tog full" id="pScaleWrap"><input type="checkbox" id="pScale"> 对标按门店数折算到本次规模</label>
+          <label class="tog full" id="pFullSellWrap"><input type="checkbox" id="pFullSell"> 按满在售算 <span class="sub">（门店全期在卖、不断货，下架的卖满）</span></label>
+          <label class="tog full" id="pWeekdayWrap"><input type="checkbox" id="pWeekday"> 按首发星期几调整 <span class="sub" id="pWeekdayHint"></span></label>
+        </div>
+        <p class="sub" id="storeHint" style="margin:8px 0 0"></p>
+        <details class="fold" id="moreBox"><summary>权重、对标门店和回测</summary>
+          <div id="benchSettings"></div>
+          <label style="display:block;margin-top:12px"><span class="lbl">调整理由（改了权重或人工系数时要写）</span><textarea class="inp" id="pAdjustReason" rows="2" maxlength="2000" placeholder="例如：本次少一款产品，下调 10%"></textarea></label>
+          <label style="display:block;margin-top:12px"><span class="lbl">回测对照（拿一个历史项目验证，平时不用）</span><select class="inp" id="pBack"></select></label>
+        </details>
+      </section>
+
+    </aside>
+
+    <div class="results">
+      <section class="card">
+        <div class="r-top">
+          <div class="seg" id="method" role="group" aria-label="算法">
+            <button type="button" data-m="sku" aria-pressed="true">按单品</button>
+            <button type="button" data-m="curve" aria-pressed="false" title="推 60 天以后、或者拿来对一下按单品的数">衰减曲线</button>
+          </div>
+          <div class="aside">
+            <button class="btn" id="saveRecord" type="button">保存测算</button>
+            <details class="menu"><summary class="btn">导出</summary><div class="menu-list">
+              <button type="button" id="exportPng">方案图片</button>
+              <button type="button" id="exportCsv">目标表格（CSV）</button>
+              <button type="button" id="copyProposal">复制方案文字</button>
+              <button type="button" id="copyTbl">复制目标表</button>
+              <button type="button" id="exportDoc">目标文档（Markdown）</button>
+              <button type="button" id="copyDoc">复制目标文档</button>
+            </div></details>
+            <button class="btn pri" id="toMaterials" type="button">去算原料</button>
+          </div>
+        </div>
+        <div id="periodPicker" class="period-picker">
+          <span class="sub">测算天数</span>
+          <div class="seg" role="group" aria-label="常用测算天数">
+            <button type="button" data-n="7" aria-pressed="false">7 天</button>
+            <button type="button" data-n="30" aria-pressed="false">30 天</button>
+            <button type="button" data-n="60" aria-pressed="false">60 天</button>
+            <button type="button" data-n="90" aria-pressed="false">90 天</button>
+          </div>
+          <label class="sub">自定义 <input class="inp num" id="pN" type="number" min="1" max="90" step="1" aria-label="自定义测算天数"> 天</label>
+        </div>
+        <div id="hero"></div>
+        <div class="submit-box" id="submitBox" hidden>
+          <div class="model-line" id="modelLine"></div>
+          <div class="submit-row">
+            <label><span class="lbl">提报 GMV（元，留空就用模型值）</span><input id="pSubmitted" class="inp num" type="number" min="1" step="1" placeholder="例如 8000000"></label>
+            <button id="roundTarget" class="btn sm" type="button">取整到万</button><button id="useModel" class="btn sm" type="button">用模型值</button>
+          </div>
+          <label id="reasonWrap"><span class="lbl">提报理由（和模型不同时要写）</span><textarea id="pSubmissionReason" class="inp" rows="2" maxlength="2000" placeholder="例如：模型约 792 万，取整为 800 万"></textarea></label>
+        </div>
+        <div class="hz" id="horizon"></div>
+        <div id="warnLine"></div>
+      </section>
+
+      <section class="card story" id="storyCard" hidden aria-labelledby="storyHead">
+        <div class="story-h">
+          <div><span class="story-k">一页看懂</span><h2 id="storyHead"></h2></div>
+          <button class="btn sm" id="storyPlay" type="button">▶ 一步步看</button>
+        </div>
+        <div class="story-eq" id="storyEq" role="group" aria-label="目标算式"></div>
+        <p class="story-note" id="storyNote"></p>
+        <div class="story-body">
+          <div class="story-fig"><p class="story-cap" id="storyCap" aria-live="polite"></p><div class="story-chart" id="storyChart"></div><p class="story-cov-note" id="storyCoverageNote" hidden></p><div class="legend story-legend" id="storyLegend"></div></div>
+          <div class="story-side"><h3 class="story-st" id="storyStepsTitle"></h3>
+            <ol class="story-steps" id="storySteps" aria-labelledby="storyStepsTitle"></ol></div>
+        </div>
+        <p class="story-foot" id="storySub"></p>
+      </section>
+
+      <section class="card">
+        <div class="chart-h"><h2 id="chartTitle">累计 GMV</h2>
+          <div class="seg" id="chartMode" role="group" aria-label="曲线视图"><button type="button" data-view="cum" aria-pressed="true">累计</button><button type="button" data-view="daily" aria-pressed="false">日销</button><button type="button" data-view="average" aria-pressed="false">区间日均</button></div></div>
+        <p class="chart-note" id="chartScope"></p>
+        <div class="chart" id="chart"></div>
+        <div class="legend" id="legend"></div>
+      </section>
+
+      <details class="card dcard"><summary><span id="tgtSum">对标明细</span> <span class="sub" id="tgtSub">每个对标贡献多少</span></summary><div class="scroll"><table id="tgtTbl" class="tgt"></table></div></details>
+      <details class="card dcard"><summary>方案模块 <span class="sub">可直接贴进提案</span></summary><div id="proposalPreview" class="proposal"></div></details>
+      <details class="card dcard" id="docCard"><summary>目标文档 <span class="sub">读去年复盘和明年方案，补成完整版</span></summary>
+        <div class="doc-grid">
+          <div>
+            <h3 class="mini">资料</h3>
+            <ul class="doc-src" id="docSources"></ul>
+            <label class="doc-field"><span class="lbl">飞书链接（每次一份）</span><textarea class="inp" id="docLinks" rows="2" placeholder="https://…feishu.cn/docx/… 或 /wiki/…"></textarea></label>
+            <div class="doc-row"><button class="btn sm" id="docReadLinks" type="button">读取链接</button><label class="btn sm">上传 Markdown<input type="file" id="docFile" accept=".md,.markdown,.txt,.html,.htm" multiple hidden></label></div>
+            <details class="fold"><summary>粘贴正文</summary><input class="inp" id="docPasteTitle" placeholder="标题，如：2026 芭乐复盘" style="margin-bottom:6px"><textarea class="inp" id="docPaste" rows="5" placeholder="把飞书文档全选复制，粘贴到这里"></textarea><div class="doc-row"><button class="btn sm" id="docPasteAdd" type="button">加入资料</button></div></details>
+            <p class="sub">已连接飞书时可直接读取。核对后加入资料。<button class="btn sm" id="docUseSaved" type="button">选用已保存的方案与复盘</button></p>
+          </div>
+          <div>
+            <h3 class="mini">AI 补写</h3>
+            <p class="sub" style="margin:0 0 8px">目标表、测算依据、分批订货这些数字由测算台算；投入、周边、口味、部门分工、传播节奏由 AI 按资料补写，资料里没有的留「待定」。</p>
+            <p class="sub">公司 DeepSeek 已接入 · 无需填写 Key。首次使用在分析窗口登录工作坊。</p>
+            <div class="doc-row"><button class="btn pri" id="docGen" type="button">AI 补写空位</button><button class="btn sm ghost" id="docCancel" type="button" hidden>取消</button><button class="btn sm ghost" id="docClear" type="button" hidden>清空补写</button></div>
+            <p class="sub doc-status" id="docStatus" role="status"></p>
+            <div id="docNotes" class="doc-notes"></div>
+          </div>
+        </div>
+        <div class="doc-prev-h"><h3 class="mini">预览</h3><span><button class="btn sm" id="docCopy" type="button">复制</button> <button class="btn sm pri" id="docDownload" type="button">下载 .md</button></span></div>
+        <pre class="fx doc-prev" id="docPreview" tabindex="0" aria-label="目标文档预览"></pre>
+      </details>
+      <details class="card dcard"><summary>怎么算的</summary><button class="btn sm" id="copyFx" type="button">复制</button><pre class="fx" id="fx"></pre></details>
+    </div>
+  </section>
+
+  <!-- ============ 原料 ============ -->
+  <section id="tab-materials" class="mat" hidden>
+    <section class="card">
+      <div class="card-h"><h2>目标杯数</h2><span class="sub" id="matStatus" role="status" aria-live="polite"></span></div>
+      <div class="mt-row">
+        <div class="daypick" id="matDays"></div>
+        <div class="seg" id="matTier" role="group" aria-label="目标档位"></div>
+        <label id="customWrap" hidden><span class="unit-in" style="width:170px"><input id="matCustom" class="inp num" type="number" min="0" step="1" placeholder="填总杯数" aria-label="自定义杯数"><i>杯</i></span></label>
+      </div>
+      <div class="mt-big" id="matBig"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-h"><h2>配方与规格</h2>
+        <span class="aside">
+          <details class="menu"><summary class="btn sm">导入表格</summary><div class="menu-list">
+            <label for="matFile">选 Excel / CSV（自动认配方表和规格表）</label>
+            <button type="button" data-mat-template="recipe">下载配方模板</button>
+            <button type="button" data-mat-template="spec">下载规格模板</button>
+          </div></details>
+          <input id="matFile" class="file-hidden" type="file" accept=".xlsx,.csv">
+          <button class="btn sm" type="button" id="ocrOpen">图片识别</button>
+          <details class="menu"><summary class="btn sm ghost">示例</summary><div class="menu-list">
+            <button type="button" id="matOrangeExample">橙子罐头（单原料）</button>
+            <button type="button" id="matExample">魔兽抹茶三杯（含供应链参数）</button>
+          </div></details>
+        </span>
+      </div>
+      <section id="ocr" class="ocr" hidden aria-labelledby="ocrTitle">
+        <div class="card-h" style="margin-bottom:6px"><h3 id="ocrTitle" style="font-size:14px">图片识别</h3><span class="aside"><button class="btn sm ghost" id="ocrClose" type="button">关闭</button></span></div>
+        <p class="sub" style="margin:0">图片直接发给 DeepSeek 识别，Key 只在这个页面里用，不保存。识别完先核对，再写入。</p>
+        <div class="ocr-row">
+          <label style="flex:1 1 240px"><span class="lbl">DeepSeek API Key</span><input id="ocrKey" type="password" class="inp" autocomplete="off" spellcheck="false" placeholder="sk-…"></label>
+          <label><span class="lbl">识别</span><select id="ocrKind" class="inp"><option value="both">配方和规格</option><option value="recipe">只要配方</option><option value="spec">只要规格</option></select></label>
+          <label class="btn" for="ocrFile">选图片</label><input id="ocrFile" class="file-hidden" type="file" accept="image/png,image/jpeg,image/webp">
+          <button class="btn pri" id="ocrRun" type="button">开始识别</button>
+          <button class="btn ghost" id="ocrClear" type="button">清除</button>
+        </div>
+        <p class="sub" id="ocrFileName" style="margin:6px 0 0">PNG / JPEG / WebP，8MB 以内；表太长就分段截图。</p>
+        <img id="ocrImage" hidden alt="待识别的表格图片">
+        <p id="ocrStatus" class="ocr-status" role="status" aria-live="polite"></p>
+        <div id="ocrReview" hidden>
+          <p id="ocrWarnings" class="note ocr-status"></p>
+          <div id="ocrReviewTables"></div>
+          <div class="ocr-row"><label><span class="lbl">写入方式</span><select id="ocrWriteMode" class="inp"><option value="append">追加到原表</option><option value="replace">替换对应的表</option></select></label><button class="btn pri" id="ocrApply" type="button">确认写入</button></div>
+        </div>
+      </section>
+      <div id="matNotice" style="margin-bottom:12px"></div>
+      <div class="subtabs" role="tablist" id="matSubtabs">
+        <button type="button" role="tab" data-sub="recipe" aria-selected="true">配方<em id="cntRecipe"></em></button>
+        <button type="button" role="tab" data-sub="spec" aria-selected="false">原料规格<em id="cntSpec"></em></button>
+        <button type="button" role="tab" data-sub="mix" aria-selected="false">产品结构</button>
+      </div>
+      <div id="sub-recipe"><div class="scroll ed" tabindex="0" aria-label="配方表"><table id="matRecipes"></table></div><p style="margin:10px 0 0"><button class="btn sm" type="button" data-mat-add="recipe">加一行</button> <span class="sub">单杯用量填入杯净用量；冷热算两款。</span></p></div>
+      <div id="sub-spec" hidden><div class="scroll ed" tabindex="0" aria-label="原料规格表"><table id="matSpecs"></table></div><p style="margin:10px 0 0"><button class="btn sm" type="button" data-mat-add="spec">加一行</button> <span class="sub">最小规格填整包净含量，如 850g/罐，只填数字就按配方单位算；组成箱数 = 一套全家桶里几个销售箱。</span></p></div>
+      <div id="sub-mix" hidden>
+        <div class="mix-h"><div class="seg" id="matMixMode" role="group" aria-label="产品结构方式">
+          <button type="button" data-mix="temp">按对标冷热比例</button><button type="button" data-mix="sku">指定对标单品</button><button type="button" data-mix="equal">平均分</button><button type="button" data-mix="manual">手填</button></div>
+          <label id="matBenchLabel" class="sub"><select class="inp" id="matBenchSource" style="width:auto;padding:4px 8px"><option value="selected">参考目标页的对标</option><option value="example">参考魔兽联名（示例）</option></select></label>
+          <span class="sub" id="matMixHelp"></span></div>
+        <div class="scroll mix"><table id="matMix"></table></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-h"><h2>分批备货</h2><span class="aside"><button class="btn sm" id="matCopy" type="button">复制看板</button></span></div>
+      <div id="boardBar"></div>
+      <div class="plan batch-plan">
+        <label><span class="lbl">分批：第几天切开</span><input class="inp num" id="planCuts" data-plan="cuts" placeholder="自动" aria-describedby="planCutsHint"></label>
+        <label class="tog"><input type="checkbox" id="planLock"> 后面几批跟首批一起生产，只分批配送</label>
+        <span class="sub" id="planCutsHint"></span>
+      </div>
+      <div id="matErrors" class="mat-err"></div>
+      <div id="stockBox"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-h"><h2>下单时间</h2><span class="sub">首批哪天前要下，第二批会不会断</span></div>
+      <div class="plan">
+        <label><span class="lbl">补货决策日</span><span class="date-field"><input id="planDecision" class="inp" type="text" placeholder="默认上线第 5 天" autocomplete="off" data-calendar data-plan="decision"><button type="button" class="date-toggle" data-date-for="planDecision" aria-label="选择补货决策日"></button></span></label>
+        <label><span class="lbl">到仓后配送到店</span><span class="unit-in"><input class="inp num" type="number" min="0" max="365" step="1" data-plan="lastMile"><i>天</i></span></label>
+      </div>
+      <div id="riskBox"></div>
+    </section>
+  </section>
+
+  <!-- ============ 对标库 ============ -->
+  <section id="tab-lib" class="page" hidden>
+    <div class="page-h"><h1>对标库</h1><p>级别、类型和对标期门店数可以直接改，只保存在这台电脑。拟合误差超过 10% 的项目，用曲线法要谨慎。</p></div>
+    <div class="card" style="padding:0"><div class="scroll" style="border:0"><table id="libTbl"></table></div></div>
+    <div class="card"><div class="card-h"><h2>单品异常日</h2><span class="sub" id="marksCount"></span></div>
+      <p class="sub" style="margin:0 0 10px">按单品算时用：标成断货、清货的日子，满在售（默认）里按同项目单品补上，按参考期动销里照实算。系统按动销门店突然掉、销量突然冲高找了一些疑似的日子，确认一下；免单、买一送一这类活动当正常卖，点「正常」。</p>
+      <div class="seg" id="marksFilter" role="group" aria-label="筛选" style="margin-bottom:10px"><button type="button" data-mf="todo" aria-pressed="true">待确认</button><button type="button" data-mf="all" aria-pressed="false">全部</button></div>
+      <div class="marks" id="marksBox"></div>
+    </div>
+    <div class="two">
+      <div class="card"><div class="card-h"><h2>手动加一个对标</h2></div>
+        <form id="addForm" class="fgrid">
+          <label class="full"><span class="lbl">名称</span><input class="inp" id="aName" required></label>
+          <label><span class="lbl">上线日期</span><span class="date-field"><input class="inp" id="aDate" type="text" placeholder="YYYY-MM-DD" autocomplete="off" data-calendar required><button type="button" class="date-toggle" data-date-for="aDate" aria-label="选择上线日期"></button></span></label>
+          <label><span class="lbl">杯均价（选填）</span><input class="inp num" id="aPrice" type="number" step="0.01"></label>
+          <label><span class="lbl">级别</span><select class="inp" id="aLevel"><option>S</option><option selected>A</option><option>B</option><option>未分级</option></select></label>
+          <label><span class="lbl">类型</span><select class="inp" id="aTag"><option>IP联名</option><option>跨界联名</option><option>代言人</option><option selected>纯产品</option></select></label>
+          <label><span class="lbl">首日 GMV</span><input class="inp num" id="a1" type="number"></label>
+          <label><span class="lbl">7 天累计</span><input class="inp num" id="a7" type="number"></label>
+          <label><span class="lbl">14 天累计</span><input class="inp num" id="a14" type="number"></label>
+          <label><span class="lbl">30 天累计</span><input class="inp num" id="a30" type="number"></label>
+          <label><span class="lbl">60 天累计</span><input class="inp num" id="a60" type="number"></label>
+          <label><span class="lbl">对标期门店（选填）</span><input class="inp num" id="aStore" type="number"></label>
+          <div class="full"><button class="btn pri" type="submit">加入对标库</button> <span class="sub" id="addMsg"></span></div>
+        </form>
+      </div>
+      <div class="card"><div class="card-h"><h2>更新项目表</h2></div>
+        <p class="sub" style="margin:0 0 10px">选 BI 导出的《产品营销数据》.xlsx。有 BI 单品日数据的项目只更新级别和目标。</p>
+        <input type="file" id="impFile" accept=".xlsx,.xls" class="inp">
+        <p class="sub" id="impMsg"></p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn sm" id="resetEdits">清除我的修改</button><button class="btn sm" id="resetImport">恢复内置数据</button></div>
+        <p class="sub" id="resetMsg"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 历史达成 ============ -->
+  <section id="tab-hist" class="page" hidden>
+    <div class="page-h"><h1>历史目标达成</h1><p>项目表里的目标和实际对照，看以前目标定得偏松还是偏紧。</p></div>
+    <div class="kpis" id="histKpi"></div>
+    <div class="card" style="padding:0"><div class="scroll" style="border:0"><table id="histTbl"></table></div></div>
+    <div id="histNotes" class="sub"></div>
+  </section>
+
+  <!-- ============ 记录 ============ -->
+  <section id="tab-records" class="page" hidden>
+    <div class="page-h" style="display:flex;gap:12px;align-items:end;flex-wrap:wrap"><div><h1>测算记录</h1><p>保存当时的参数和结果。记录和项目只在这台电脑的浏览器里，记得定期备份。</p></div>
+      <div style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap"><button class="btn" id="backupRecords">备份项目和记录</button><label class="btn">恢复备份<input id="restoreRecords" type="file" accept=".json" hidden></label></div></div>
+    <p id="recordStatus" class="sub" role="status"></p>
+    <div class="card" style="padding:0"><div class="scroll" style="border:0"><table id="recordsTbl"></table></div></div>
+    <div id="recordDetail"></div>
+  </section>
+
+  <!-- ============ 口径 ============ -->
+  <section id="tab-data" class="page" hidden>
+    <div class="card doc">
+      <h1 style="font-size:20px">数据与口径</h1>
+      <h3>数据从哪来</h3>
+      <ul>
+        <li><b>BI 新品日明细</b>（主数据）：2025-09-01 起全国上新的饮品单品，每天的杯量、GMV、动销门店，最长 60 天；还有全国每天的营业门店数。数据截至 <span class="d-asof"></span>。</li>
+        <li><b>历史单品逐日表</b>：BI 单独导出的老季单品（春见柑 2024 季、2025 季），上新早于主数据，按季单独成一个对标；当时没有全国营业门店数，按首周单品在销门店最高值近似。和主数据重叠的（2026 春见柑、粉芭乐、蜜桃芭乐）只做核对，60 天逐日完全一致。</li>
+        <li><b>项目表</b>（《产品营销数据》）：只取项目名、级别和 7/30/60 天目标，以及 2025-09 之前的老项目（秋奶、不良人，只有累计节点）。</li>
+        <li><b>项目和单品怎么对应</b>：同一天上新的单品归一个项目；酒酿、开学季、乌龙、鹅鸭杀按项目表核对后指定。试点 SKU 和 30 天 GMV 不到 50 万的单品不进对标库。</li>
+        <li><b>对标期门店数</b>：全国项目取上新后 7 天全国营业门店日均；区域项目取首周单品动销门店最高值。本次门店总数默认取最新 7 天全国营业门店日均。</li>
+        <li><b>杯量</b>：BI 实际杯量；杯均价 = GMV ÷ 杯量。</li>
+      </ul>
+      <h3>做过的修正</h3>
+      <ul id="fixList"></ul>
+      <h3>两种算法</h3>
+      <ul>
+        <li><b>按单品</b>（默认）：本次每个产品选一个历史单品参考（霸王杯这类本次没有的不加）。第 t 天杯量 × 本次动销门店 ÷ 当天全国营业门店（区域单品按首周动销门店），累加 N 天 × 杯均价。下架的单品选一个「延售参照」：下架后按参照单品 × 下架前最后 8 天的比例接着卖。每店每天几杯直接看目标区。</li>
+        <li><b>衰减曲线</b>：每个对标拟合一条日销曲线 g(t)=P·e^(k(t−1))+B，按门店、权重合并后整体再拟合。适合推 60 天以后、拆「上新红利 / 稳态」，或者拿来对一下按单品的数；爬坡型的对标（比如手打香柠水）拟合不准。和对标同期实际差超过 8% 会提醒。</li>
+        <li><b>满在售 / 按参考期动销</b>：默认按满在售（27 年口径）：每天 销量 ÷ 当天在卖门店 × 本次门店，全期不掉；标成断货、清货的日子按同项目没断货的单品 × 正常日子（第 5 天起）的比例补；下架后按自己补好的曲线卖满。目标和备货都按这个。按参考期动销（每天 销量 ÷ 当天全国营业门店 × 本次门店，断货照实算）只作对比，项目里可以切回去。补回的在售门店按在卖门店的平均单店算，假设停卖不是因为卖得差，上会前要确认。</li>
+        <li><b>按首发星期几调整</b>：周末卖得多（周六约是周一的 1.8 倍，按全国每天杯量和前后 3 天的比值取中位数）。填了上线日就把历史每天的销量挪到本次的星期，只改每日分布。前 60 天和第 61 天起分别保量。曲线法不挪。</li>
+        <li><b>提报</b>：模型值一直保留；可以另填提报 GMV 和理由。110% / 120% / 130% 是管理档位，不是概率。其他天数和原料目标 = 同一条模型曲线 × 提报/模型比例。</li>
+      </ul>
+      <h3>原料怎么算</h3>
+      <ul>
+        <li>原料需求 = Σ（杯数 × 饮品占比 × 单杯净用量）÷ 应产率 ×（1 + 损耗率），损耗默认 0。</li>
+        <li>建议首批 = max（按销售算的销售箱，门店数 × 每套全家桶）；单链 = 已定首批 − 全家桶预留。</li>
+        <li><b>分批</b>：60 天默认分三批（第 1–25、26–45、46–60 天），21–44 天分两批（第 14 天切），更短只一批，也可以自己填切点。每批杯数 = 目标曲线在这一段的增量；每店杯数用来看门店一次要收多少货。第 1 批含全家桶铺货下限。</li>
+        <li>后面每批最晚下单日 = 该批第一天 − 补货周期 − 备仓 − 配送；勾了「一起生产」就只减配送。</li>
+        <li>首批用完日 = 上线日 + 首批天数 − 1；到店日 = 决策日 + 补货生产 + 备仓运输 + 配送到店；缺口 = 到店日 − 首批用完次日；最晚下单日 = 首批用完次日 − 总周期。</li>
+        <li>起订量只换算成销售箱和首批比较，不强行凑整批。</li>
+      </ul>
+      <h3>用的时候注意</h3>
+      <ul>
+        <li>本工具按新品单品口径。招牌升级、乌龙 × 上海动物园、龙井、草莓的项目表 GMV 包含单品以外的销售，历史达成率只作参考。</li>
+        <li>有单品中途下架的项目（龙井的泰橘龙井、阿芙的热粉芭乐葡萄奶），下架后的累计不代表自然衰减。</li>
+        <li>周末效应明显（周六约是周一的 1.8 倍），对标列表里标了上新是星期几；目标页默认按本次首发星期调整。</li>
+        <li>按单品时，「对标库 → 单品异常日」里有系统找的疑似断货、冲高的日子，确认一下；免单、买一送一这类活动当正常卖。</li>
+        <li>修改、项目、记录都只存在这台电脑的浏览器里，换设备或清缓存前先备份。</li>
+      </ul>
+    </div>
+  </section>
+</div>
+
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+const WORKSHOP_EMBEDDED = window.parent !== window && new URLSearchParams(location.search).get('workshop') === '1';
+const scratchStorage = window.parent !== window && new URLSearchParams(location.search).get('scratch') === '1' ? window.parent.workshopScratchFor(window) : null;
+const cloudProject = WORKSHOP_EMBEDDED && new URLSearchParams(location.search).get('cloud') === '1' ? window.parent.workshopProjectFor(window) : null;
+if(cloudProject) document.documentElement.dataset.cloudProject='true';
+const BUILTIN=/*DATA*/null;
+// 浏览器不让存（隐私模式、预览窗口）时退回到页面内存，功能照常，只是关掉就没了
+const LS=(()=>{
+  let disk;
+  try{
+    disk=(typeof cloudProject!=='undefined' && cloudProject) ? cloudProject.storage : scratchStorage || localStorage;
+    const k='__linlee_test_'+Date.now()+'_'+Math.random();
+    disk.setItem(k,'1');disk.removeItem(k);return disk;
+  }catch(e){
+    const m=new Map();
+    return {memory:true,
+      getItem:k=>{k=String(k);if(m.has(k))return m.get(k);try{return disk?.getItem(k)??null}catch(e){return null}},
+      setItem:(k,v)=>{m.set(String(k),String(v))},
+      removeItem:k=>{m.set(String(k),null)}
+    };
+  }
+})();
+const LS_KEY='linlee-target-tool-v1';
+const store=(()=>{try{return JSON.parse(LS.getItem(LS_KEY)||'{}')||{}}catch(e){return {}}})();
+store.overrides=store.overrides||{};store.marks=store.marks&&typeof store.marks==='object'?store.marks:{};store.marksOk=store.marksOk&&typeof store.marksOk==='object'?store.marksOk:{};store.custom=store.custom||[];store.records=Array.isArray(store.records)?store.records:[];
+function save(){try{LS.setItem(LS_KEY,JSON.stringify(store));return true}catch(e){toast('浏览器没能保存，可能空间满了。先去「记录」备份。');return false}}
+const S={sel:new Set(),N:7,stores:1775,rate:100,price:null,adj:100,scale:true,back:'',name:'',level:'A',tag:'纯产品',method:'sku',fullSell:true,fLevel:'',fTag:'',fYear:'',search:'',weights:{},benchPrices:{},adjustReason:'',submitted:null,submissionReason:'',launch:'',products:[],weekdayAdj:true,doc:{sources:[],fills:{},phases:[],conflicts:[],missing:[],generatedAt:''}};
+/*MODULES*/
+</script>
+</html>

@@ -1,0 +1,6 @@
+node_modules/
+dist/
+.edgeone/
+.env*
+calculator/dist/
+calculator/publish/

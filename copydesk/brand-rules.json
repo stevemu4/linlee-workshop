@@ -1,0 +1,92 @@
+{
+  "_note": "品牌硬规则（进生成 prompt）+ 预审规则（规则层，正则）。做成可在设置里维护的配置。level: red 高优先级风险；yellow 提醒；todo 未选定。",
+  "version": "0.2",
+  "brand_rules_for_generation": [
+    "Slogan「清爽一下喝林里」不可改写、不可拆用；出现时按标准落版",
+    "品牌关键词是「清爽」（味觉清爽 / 体感清爽 / 情绪清爽）；「冒险」「探索」「好玩」只作 IP 性格，不当关键词",
+    "产品名一律写成「XX柠檬茶 / XX冰柠茶 / XX冰柠椰」等正式名称，必须交代茶底，不用内部代号",
+    "周边全名写全：{概念短语}·联名{品类}，不缩写",
+    "联名角色名与 IP 方授权名单逐字一致",
+    "饮品不做功效承诺（不写解暑、降火、养生之类）",
+    "不用绝对化用语（第一、最、唯一、顶级……）；品牌资产位「全国现制柠檬茶销量第一」只在需要时按标准落版",
+    "项目已定的概念语言优先，见 project_constraints"
+  ],
+  "precheck_rules": [
+    {
+      "id": "ad_absolute",
+      "level": "red",
+      "rule": "广告法 · 绝对化用语",
+      "pattern": "第一(?![个次口杯步眼波天时])|最(?![后初终])|顶级|唯一|国家级|首选|万能|绝对",
+      "hint": "「{match}」属于绝对化用语，换个说法",
+      "exception": { "contains": "全国现制柠檬茶销量第一", "hint": "这是品牌资产位，要附数据来源并按标准落版" }
+    },
+    {
+      "id": "slogan_altered",
+      "level": "red",
+      "rule": "品牌规范 · Slogan",
+      "when": "文本包含「清爽一下」但不包含「清爽一下喝林里」",
+      "hint": "Slogan「清爽一下喝林里」不可改写"
+    },
+    {
+      "id": "ip_name",
+      "level": "red",
+      "rule": "IP 授权名单",
+      "when": "鸭名去掉结尾「鸭」后不在项目 ip_names 里（ip_names 为空时跳过）",
+      "hint": "授权名单是：{ip_names}。跟 IP 方确认能不能用这个称呼，或改成名单里的写法"
+    },
+    {
+      "id": "pun",
+      "level": "yellow",
+      "rule": "谐音改字",
+      "pattern": "「[^」]」",
+      "also_contains_any": ["鸭迫感", "鹅里鸭气", "鹅生鸭"],
+      "hint": "广告里谐音改字有被认定篡改成语的风险，需要人工确认",
+      "note": "also_contains_any 是已知谐音词表，按项目积累；LLM 层负责识别表外的谐音"
+    },
+    {
+      "id": "efficacy",
+      "level": "yellow",
+      "rule": "功效暗示",
+      "pattern": "解暑|降火|养生|排毒|美白|减肥|助眠|养颜",
+      "hint": "饮品不做功效承诺，「{match}」建议换成体感描述"
+    },
+    {
+      "id": "gift",
+      "level": "yellow",
+      "rule": "赠品 / 活动规则",
+      "pattern": "CDK|cdk|买一送一|买1送1|赠送|免费送",
+      "scope": "文案和备注都查",
+      "hint": "出现赠品或 CDK，要同时给到活动规则、数量和有效期"
+    },
+    {
+      "id": "merch_fullname",
+      "level": "yellow",
+      "rule": "品牌规范 · 周边全名",
+      "when": "merch_named 行的已选文案不含「·」",
+      "hint": "周边全名写成「概念·联名品类」，例：一键换真心·联名键帽"
+    },
+    {
+      "id": "length",
+      "level": "yellow",
+      "rule": "字数",
+      "when": "已选文案字数超出 template.schema.json 的上下限",
+      "hint": "这一格建议 {range} 字，现在 {n} 字"
+    },
+    {
+      "id": "unselected",
+      "level": "todo",
+      "rule": "未选定",
+      "when": "字段有候选但没有 selected",
+      "hint": "选一条候选，或手写一条"
+    }
+  ],
+  "project_constraints_examples": {
+    "鹅鸭杀联名": [
+      { "level": "yellow", "rule": "项目概念语言", "contains": "表里不一", "hint": "概念语言统一用「好鹅面 / 坏鸭面」，避开「表里不一」这类贬义说法" }
+    ],
+    "魔兽世界联名": [
+      { "note": "IP 方口径：文案不强制带「鸭」字，内部倾向带鸭字" }
+    ]
+  },
+  "precheck_scope": "只查 selected 和备注；未选的候选不查（选中时再查）"
+}

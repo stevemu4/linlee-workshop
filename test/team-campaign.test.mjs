@@ -1,0 +1,54 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createTeamStore} from '../server/campaign-team.mjs';
+import {createWorkshopServer} from '../server/server.mjs';
+import {createLocalAccountStore} from '../server/local-account-store.mjs';
+import {createProjectStore} from '../server/cloud-projects.mjs';
+import {createCloudClient} from '../lib/cloud-client.mjs';
+import {randomUUID} from 'node:crypto';
+
+test('membership, migration, team tools and project actions use server identity across sessions',async t=>{
+ const url='https://workshop.test',auth=createLocalAccountStore(':memory:',{allowCreate:true}),board=createTeamStore(':memory:'),docs=createProjectStore(':memory:');
+ const env={PUBLIC_SITE_URL:url,ACCOUNT_STORE_ADAPTER:auth,CAMPAIGN_STORE:board,PROJECT_STORE:docs};
+ const server=createWorkshopServer({env});
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));const host='http://127.0.0.1:'+server.address().port;
+ t.after(async()=>{await new Promise(r=>server.close(r));docs.close();board.close();auth.close()});
+ async function register(name){
+  const res=await fetch(host+'/api/auth/register',{method:'POST',headers:{Origin:url,'Content-Type':'application/json'},body:JSON.stringify({name,password:'local-test-password'})});
+  assert.equal(res.status,201);return {...(await res.json()).user,cookie:res.headers.getSetCookie().find(v=>v.startsWith('__Host-linleework-session=')).split(';')[0]};
+ }
+ const [admin,first,second]=await Promise.all(['主管','策划账号','设计账号'].map(register));
+ env.WORKSHOP_ADMIN_IDS=admin.id;
+ const call=(u,path,input)=>fetch(host+path,{headers:{cookie:u.cookie,'X-Workshop-Account':u.id,origin:url,'Content-Type':'application/json'},...(input?{method:'POST',body:JSON.stringify(input)}:{})});
+ const bind=(u,person,expected=null)=>call(admin,'/api/team',{op:'bind',account:u.id,name:u.name,person,expected});
+ assert.equal((await call(first,'/api/team')).status,403);
+ assert.equal((await call(first,'/api/team',{op:'bind',account:first.id,name:first.name,person:'u06',expected:null})).status,403);
+ assert.equal((await bind(first,'u01')).status,200);
+ assert.equal((await bind(second,'u01')).status,409);
+ assert.equal((await bind(second,'u05')).status,200);
+ const project={id:'old-p',code:'X1',name:'旧项目',ownerId:'u01',template:'launch',grade:'A',team:{},links:{}};
+ const related={nodes:[],budgetLines:[],assets:[],collabs:[],dailySummaries:[],logs:[]};
+ const imported={op:'import',project,related};
+ assert.equal((await call(first,'/api/team',imported)).status,403);
+ for(let i=0;i<2;i++)assert.equal((await call(admin,'/api/team',imported)).status,200);
+ const initial=await (await call(first,'/api/team')).json();assert.equal(initial.data.projects.length,1);
+ const command={op:'createProject',payload:{name:'新项目',launchDate:'2027-03-01',template:'launch'},rev:initial.rev,requestId:randomUUID()};
+ const created=await (await call(first,'/api/team',command)).json();
+ assert.equal(created.result.ownerId,'u01');assert.equal(created.data.projects.length,2);
+ assert.equal((await (await call(first,'/api/team',command)).json()).data.projects.length,2);
+ assert.equal((await call(second,'/api/team',{...command,requestId:randomUUID()})).status,409);
+ const pid=created.result.id;
+ const renamed=await (await call(first,'/api/team',{op:'updateProject',rev:created.rev,requestId:randomUUID(),payload:{projectId:pid,name:'新项目 · 改',team_投放:'u04'}})).json();
+ assert.equal(renamed.data.projects.find(p=>p.id===pid).name,'新项目 · 改');
+ assert.equal((await call(second,'/api/team',{op:'updateProject',rev:renamed.rev,requestId:randomUUID(),payload:{projectId:pid,name:'越权'}})).status,403);
+ Object.assign(created,renamed);
+ const node=created.data.nodes[0];assert.equal((await call(second,'/api/team',{op:'setNodeStatus',rev:created.rev,requestId:randomUUID(),payload:{nodeId:node.id,status:'done',operatorId:'u01'}})).status,403);
+ const as=u=>createCloudClient(u.id,(path,init)=>fetch(host+path,{...init,headers:{...init.headers,cookie:u.cookie,origin:url}}),true);
+ const doc={format:'linlee-workshop-project',version:1,id:project.id,briefing:{id:project.id,name:project.name,source:'跨设备正文',pages:[]}};
+ await as(first).save({project:doc,name:project.name,remoteId:project.id,revision:null});
+ assert.equal((await as(second).load(project.id)).project.briefing.source,'跨设备正文');
+ assert.equal((await (await call(second,'/api/projects')).json()).projects.length,0);
+ assert.equal((await bind(second,null,'u05')).status,200);
+ assert.equal((await call(second,'/api/team')).status,403);
+ await assert.rejects(as(second).load(project.id),e=>e.status===403);
+});

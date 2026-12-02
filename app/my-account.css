@@ -1,0 +1,12 @@
+.my-account{width:min(800px,100%);margin:auto;padding:32px 20px 64px;display:grid;gap:20px;color:var(--ink)}
+.my-account h1{font-size:26px}.my-account h2{font-size:17px}.my-account section{padding:22px;border:1px solid var(--line);border-radius:14px;background:var(--surface,var(--paper))}
+.my-account dl{display:grid;grid-template-columns:auto 1fr;gap:8px 18px;margin:15px 0 20px}.my-account dd{margin:0;overflow-wrap:anywhere}
+.my-account dt,.my-account small,.my-account p{color:var(--muted)}.my-account form label{display:grid;gap:5px;max-width:340px;margin:14px 0}
+.my-account input,.my-account select,.my-account button,.my-account a{border:1px solid var(--line);border-radius:8px;color:var(--ink);background:var(--paper);padding:8px 12px;font:inherit}
+.my-account a{text-decoration:none;white-space:nowrap}.my-account .profile-save{background:var(--green);color:white;margin-right:12px}
+.profile-title,.profile-photo{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.profile-photo{justify-content:flex-start}
+.profile-photo img,.profile-photo span{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--line);font-size:21px;font-weight:600}
+.profile-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:20px 0}.profile-stats b{display:block;font-size:clamp(16px,2.3vw,23px);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.my-account p{margin-top:10px;font-size:13px;line-height:1.6}.my-account table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.my-account th,.my-account td{text-align:right;padding:8px 2px;border-bottom:1px solid var(--line)}.my-account th:first-child{text-align:left}
+@media(max-width:600px){.my-account{padding:20px 12px}.my-account section{padding:16px}.profile-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.member-binding{margin:0 0 20px}.member-binding button,.member-binding select{margin-top:6px}.member-binding p{margin:6px 0}.member-binding label{display:block}

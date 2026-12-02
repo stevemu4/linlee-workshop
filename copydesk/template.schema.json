@@ -1,0 +1,67 @@
+{
+  "_note": "文案汇总模板定义。行类型、字段、字数上限都从这里读，不要写死在前端。字数 = 去掉空白后的字符数。",
+  "version": "0.2",
+  "title_pattern": "【{dept}】{month}{level}级{project_name}-文案汇总",
+  "depts": ["市场部", "品牌部"],
+  "levels": ["S", "A", "B"],
+  "candidate": {
+    "min_ai_per_field": 5,
+    "angles": ["直给", "谐音", "情绪", "产品", "IP梗"],
+    "angles_note": "5 个方向各至少一条。非联名项目的「IP梗」换成品牌资产梗（林里鸭、暴打、清爽）。方案原文带入的候选 angle 记为「方案」，不计入 min_ai_per_field。",
+    "regen_batch": 5,
+    "statuses": ["candidate", "selected", "rejected"],
+    "sources": ["plan", "ai", "manual"]
+  },
+  "section_1": {
+    "heading": "一、周边物料文案",
+    "columns": ["序号", "周边名称", "文案", "备注"],
+    "fixed_rows": [
+      { "type": "kv_campaign", "name": "活动主题（KV文案）", "number_group": "kv",
+        "fields": [{ "label": "", "max_len": 12 }],
+        "rule": "联名项目写双方关系 / 情绪钩子；非联名写产品向营销概念" },
+      { "type": "kv_product", "name": "产品向主题（KV文案）", "number_group": "kv",
+        "fields": [{ "label": "大标题", "max_len": 12 }, { "label": "修饰文案", "max_len": 18 }],
+        "rule": "大标题短促，可带谐音或符号；修饰文案交代产品与卖点" },
+      { "type": "duck_series", "name": "鸭系列名",
+        "fields": [{ "label": "", "max_len": 8 }],
+        "rule": "一个系列名统领所有鸭" },
+      { "type": "duck_profiles", "name": "鸭名鸭设",
+        "per_duck": { "name": "角色名 + 鸭（联名项目须与 ip_names 逐字一致）", "birthday": "默认取上线日", "profile": { "label": "鸭设", "min_len": 30, "max_len": 70 } },
+        "rule": "鸭设 = 角色气场 + 反差萌 + 一个和茶有关的小动作" },
+      { "type": "duck_box", "name": "鸭子包装盒",
+        "fields": [{ "label": "大标题", "max_len": 22 }, { "label": "彩盒封条 / 修饰文案", "max_len": 14 }],
+        "rule": "大标题默认「LINLEE林里 | {IP}联名」+ 系列名；也可以写「同联名主题」" }
+    ],
+    "dynamic_row_types": [
+      { "type": "merch_named", "fields": [{ "label": "", "max_len": 14 }],
+        "rule": "{概念短语}·联名{品类}，例：一键换真心·联名键帽" },
+      { "type": "merch_plain", "fields": [{ "label": "", "max_len": 14 }],
+        "rule": "实用物品直白命名，不修饰；备注默认「实用物品不作过多修饰」",
+        "plain_categories": ["车贴", "贴纸", "杯套", "纸袋", "吸管"] },
+      { "type": "skin", "fields": [{ "label": "皮肤命名", "max_len": 8 }, { "label": "修饰文案", "max_len": 14 }],
+        "rule": "皮肤名要能在游戏里成立；修饰文案落到「清爽」" },
+      { "type": "sleeve", "fields": [],
+        "rule": "纯产品向可不写文案；备注提示 CDK 等信息" },
+      { "type": "custom", "fields": [{ "label": "", "max_len": null }] }
+    ]
+  },
+  "section_2": {
+    "heading": "二、运营文案&自媒体",
+    "columns": ["类别", "链接"],
+    "rows": [
+      { "kind": "ops", "label": "产品文案 / 周边文案 / 运营物料文案" },
+      { "kind": "post", "label": "推文" },
+      { "kind": "report", "label": "战报" }
+    ],
+    "status_options": ["未建", "撰写中", "已定稿"]
+  },
+  "export": {
+    "modes": {
+      "selected": "只出 selected；没选的写「（待定）」",
+      "with_alternatives": "编号列出全部候选；rejected 和未选的加删除线；selected 红色加粗并带「（已选）」"
+    },
+    "colors": { "copy_cell_bg": "#d9f5d6", "header_bg": "#f2f3f5", "selected": "#d83931", "border": "#dee0e3" },
+    "approved_banner": "✅ 法务已审核通过｜审核人 {reviewer}｜{approved_at}｜v{version}",
+    "fingerprint": "SHA-256(仅已选导出的 Markdown，不含 approved_banner)"
+  }
+}
