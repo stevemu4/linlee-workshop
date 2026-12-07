@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "start": "node server/server.mjs",
+    "preview:local": "node scripts/preview-local.mjs",
     "dev": "vite --host 127.0.0.1",
     "build": "node scripts/build-workshop.mjs && tsc --noEmit && vite build",
     "test": "node --test test/*.test.mjs"

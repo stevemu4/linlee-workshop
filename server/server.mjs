@@ -1,3 +1,5 @@
+import {merchRecognitionEndpoint} from './merch-recognition.mjs';
+import {merchFeishuEndpoint} from './merch-workshop.mjs';
 import {isWorkshopFontAsset,cacheWorkshopFont} from '../lib/workshop-fonts.mjs';
 import http from 'node:http';
 import {readFile,realpath,stat} from 'node:fs/promises';
@@ -13,8 +15,10 @@ const {projectEndpoint,createProjectStore}=await import('./cloud-projects.mjs');
 routes.set('/api/projects',projectEndpoint);
 const {createTeamStore,teamEndpoint}=await import('./campaign-team.mjs');
 routes.set('/api/team',teamEndpoint);
+routes.set('/api/merch/feishu',merchFeishuEndpoint);
+routes.set('/api/merch/recognize',merchRecognitionEndpoint);
 const publicPaths=new Set(['/calculator-ai.html','/calculator-ai.js','/login.html','/login.css','/login.js','/favicon.svg','/favicon.ico','/apple-touch-icon.png']);
-const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.svg':'image/svg+xml','.ico':'image/x-icon','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp','.woff2':'font/woff2','.txt':'text/plain; charset=utf-8','.pdf':'application/pdf','.pptx':'application/vnd.openxmlformats-officedocument.presentationml.presentation'};
+const types={'.mjs':'text/javascript; charset=utf-8','.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.svg':'image/svg+xml','.ico':'image/x-icon','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp','.woff2':'font/woff2','.txt':'text/plain; charset=utf-8','.pdf':'application/pdf','.pptx':'application/vnd.openxmlformats-officedocument.presentationml.presentation'};
 const headers={'Cache-Control':'private, no-store, max-age=0','CDN-Cache-Control':'no-store','Vary':'Cookie','X-Content-Type-Options':'nosniff','Referrer-Policy':'same-origin','X-Robots-Tag':'noindex, nofollow, noarchive','X-Workshop-Host':'company-server'};
 const json=(error,status)=>Response.json({error},{status});
 const loopback=ip=>['127.0.0.1','::1','::ffff:127.0.0.1'].includes(ip);

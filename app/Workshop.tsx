@@ -1,5 +1,8 @@
+import {useRoute} from './campaign/route';
+import {useCampaign} from './campaign/store';
+import MerchPanel from './MerchPanel';
 import React, {lazy, Suspense, useCallback, useLayoutEffect, type RefObject, useEffect, useRef, useState} from 'react';
-import {Calculator, Presentation, Sun, Moon, PenLine, Cloud, FolderKanban} from 'lucide-react';
+import {Calculator, Presentation, Sun, Moon, PenLine, Cloud, FolderKanban, Package} from 'lucide-react';
 import {validToolProject} from './campaign/core/bridge.js';
 const MyAccount = lazy(()=>import('./MyAccount'));
 import {useIndicator} from './motion';
@@ -19,6 +22,7 @@ const tools = [
   {id:'calculator', label:'目标测算', Icon:Calculator},
   {id:'briefing', label:'宣讲 / PPT', Icon:Presentation},
   {id:'copydesk', label:'文案台', Icon:PenLine},
+  {id:'merch', label:'周边大货', Icon:Package},
 ] as const;
 type Tool = (typeof tools)[number]['id'] | 'admin' | 'account';
 export type CalculatorLink = {id:string; name:string; launch:string; requestId:string};
@@ -28,6 +32,11 @@ function toolForHash(hash:string, isAdmin:boolean):Tool {
   if (name === 'account') return 'account';
   if (name === 'admin' && isAdmin) return 'admin';
   return tools.find(tool => tool.id === name)?.id ?? 'campaign';
+}
+function merchRouteProject(hash:string) {
+  const match = /^#merch\/p\/([^/?]+)$/.exec(hash);
+  if (!match) return undefined;
+  try {return decodeURIComponent(match[1]);} catch {return undefined;}
 }
 function preferredTheme() {
   try {return localStorage.getItem('linleework-theme') || (matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');}
@@ -66,7 +75,9 @@ export default function Workshop({user,editor,hint,initialTool,campaignRoute,onT
   return ()=>{delete host.workshopProjectFor;delete host.workshopScratchFor;prepareRef.current=null};
  },[editor,prepareRef,hint,space,user.id]);
  const embed='?workshop=1'+(editor?'&cloud=1':'&scratch=1');
-  const lastCampaign = useRef(campaignRoute);
+  const route = useRoute();
+  const [merchId,setMerchId] = useState(()=>merchRouteProject(location.hash));
+  const lastCampaign = useRef(merchId ? '#campaign/p/'+encodeURIComponent(merchId) : campaignRoute);
   const [campaignRefresh,setCampaignRefresh] = useState(0);
 
   const activate = useCallback((next:Tool) => {
@@ -77,13 +88,19 @@ export default function Workshop({user,editor,hint,initialTool,campaignRoute,onT
   },[]);
   const select = useCallback((next:Tool) => {
     if(editor && next==='campaign'){onLeave();return;}
+    if(next==='merch' && tool==='merch')return;
+    if(next==='merch' && !editor && tool==='campaign' && route.view==='project'){
+      location.hash='#merch/p/'+encodeURIComponent(route.id);
+      return;
+    }
     const dest = next === 'campaign' ? lastCampaign.current : '#' + next + (editor && next!=='admin'?'/p/'+encodeURIComponent(editor.state().remoteId):'');
     if (location.hash === dest) activate(next);
     else location.hash = dest;
-  },[activate,editor,onLeave]);
+  },[activate,editor,onLeave,tool,route]);
 
   useEffect(() => {
     const sync = () => {
+      setMerchId(merchRouteProject(location.hash));
       const next = toolForHash(location.hash,isAdmin);
       if (next === 'campaign' && editor){onLeave();return;}
       if (next === 'campaign') lastCampaign.current = location.hash;
@@ -140,12 +157,16 @@ export default function Workshop({user,editor,hint,initialTool,campaignRoute,onT
   const navRef = useRef<HTMLElement>(null);
   useIndicator(navRef, 'button.active', tool);
 
+  const campaign = useCampaign();
+  const projectId = merchId;
+  const project = campaign.account?.id === user.id ? campaign.data?.projects.find(p => p.id === projectId) : undefined;
+  const projectHint = hint?.id === projectId ? hint : undefined;
   return <div className="workshop" data-cloud-project={editor?'true':undefined}>
     <header className="workshop-top">
       <a className="workshop-brand" href="#campaign" aria-label="品牌营销工作坊首页"><span className="workshop-mark" aria-hidden="true"/><span><b>品牌营销工作坊</b><small>LINLEE WORKSHOP</small></span></a>
       <nav className="workshop-nav" aria-label="工作工具" ref={navRef}>
         <span className="m-ind" aria-hidden="true"/>
-        {tools.map(({id,label,Icon}) => <button key={id} className={tool===id?'active':''} aria-pressed={tool===id} onClick={()=>editor && id!=='campaign' ? onLeave(id) : select(id)}><Icon size={16}/><span>{label}</span></button>)}
+        {tools.map(({id,label,Icon}) => <button key={id} className={tool===id?'active':''} aria-pressed={tool===id} onClick={()=>editor && id!=='campaign' && id!=='merch' ? onLeave(id) : select(id)}><Icon size={16}/><span>{label}</span></button>)}
       </nav>
       <div className="workshop-tools">
         {(editor||tool==='campaign')&&<button className="cloud-trigger" data-state={cloudState} aria-label={(space==='device'?'本机项目，':'云端项目，')+cloudStatus} title={editor?`${editor.state().name} · ${cloudStatus}`:space==='device'?'打开本机的项目和工具资料':'打开营销部的项目和工具资料'} onClick={onCloud}><Cloud size={16}/><span key={cloudStatus} className="cloud-label">{cloudStatus}</span></button>}
@@ -153,6 +174,9 @@ export default function Workshop({user,editor,hint,initialTool,campaignRoute,onT
         <button className="workshop-theme" aria-label={theme==='dark'?'切换浅色':'切换深色'} title={theme==='dark'?'切换浅色':'切换深色'} onClick={()=>setTheme(theme==='dark'?'light':'dark')}><span className="theme-icon" key={theme}>{theme==='dark'?<Sun size={17}/>:<Moon size={17}/>}</span></button>
       </div>
     </header>
+    {tool==='merch' && <main className="workshop-panel workshop-merch" data-dir={panelDir}>
+      <MerchPanel accountId={String(user.id)} projectId={projectId} projectName={project?.name ?? editor?.state().name ?? projectHint?.name} launchDate={project?.launchDate ?? projectHint?.launch} grade={project?.grade ?? projectHint?.level} space={space} theme={theme} />
+    </main>}
     <div className="workshop-panel" data-dir={panelDir} hidden={tool!=='campaign'}>{visited.has('campaign')&&<ErrorBoundary name="项目"><Suspense fallback={<div className="loading m-late">正在打开项目…</div>}><CampaignWorkspace user={user} active={tool==='campaign'} openTool={openTool} refresh={campaignRefresh}/></Suspense></ErrorBoundary>}</div>
     <div className="workshop-panel workshop-calculator" data-dir={panelDir} hidden={tool!=='calculator'}>{(editor||visited.has('calculator'))&&<iframe ref={frame} title="目标测算台" src={'/calculator/index.html'+embed} onLoad={frameLoaded}/>}</div>
     <div className="workshop-panel workshop-copydesk" data-dir={panelDir} hidden={tool!=='copydesk'}>{visited.has('copydesk')&&<iframe ref={copyFrame} title="文案台" src={'/copydesk/index.html'+embed} onLoad={frameLoaded}/>}</div>

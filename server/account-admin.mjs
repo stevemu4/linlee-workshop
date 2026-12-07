@@ -60,7 +60,7 @@ export async function handleAdminStore(db          , op        , input        ) 
 
   const {tool,accountId} = input;
   const range = usageRange(input);
-  if (!range || !['','calculator','copydesk','briefing'].includes(String(tool)) ||
+  if (!range || !['','calculator','copydesk','briefing','merch'].includes(String(tool)) ||
       (accountId !== undefined && (typeof accountId !== 'string' || !uuid.test(accountId)))) {
     return reply({error:'usage_range'},400);
   }

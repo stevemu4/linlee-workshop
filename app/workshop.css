@@ -78,3 +78,18 @@
 .workshop-briefing .input-grid.single{grid-template-columns:minmax(0,980px)}
 .workshop-briefing .source-hint{color:var(--faint)}
 @media(max-width:650px){.workshop-briefing .project-title input{font-size:19px}}
+
+@media (min-width:651px) and (max-width:1120px){
+ .workshop-top{height:auto;flex-wrap:wrap;padding-block:10px;gap:8px 15px}
+ .workshop-brand{flex:1}
+ .workshop-nav{order:2;flex-basis:100%;margin-right:0}
+ .workshop-nav button{flex:1;justify-content:center}
+}
+@media (max-width:380px){
+ .workshop-nav button svg{display:none}
+}
+
+.workshop:has(> .workshop-merch){height:100dvh;display:flex;flex-direction:column}
+.workshop:has(> .workshop-merch) > .workshop-top{flex:none}
+.workshop-merch{flex:1;min-height:0;width:100%;margin:0}
+.workshop-merch iframe{display:block;width:100%;height:100%;border:0;background:var(--paper)}

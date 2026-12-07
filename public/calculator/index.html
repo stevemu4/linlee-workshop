@@ -942,7 +942,24 @@ const WORKSHOP_EMBEDDED = window.parent !== window && new URLSearchParams(locati
 const scratchStorage = window.parent !== window && new URLSearchParams(location.search).get('scratch') === '1' ? window.parent.workshopScratchFor(window) : null;
 const cloudProject = WORKSHOP_EMBEDDED && new URLSearchParams(location.search).get('cloud') === '1' ? window.parent.workshopProjectFor(window) : null;
 if(cloudProject) document.documentElement.dataset.cloudProject='true';
-const BUILTIN={"asof": "", "source": {"bi": "", "projects": ""}, "network": {"stores7": 0, "asof": "", "start": "", "stores": [], "cups": [], "weekday": []}, "excluded": [], "tempCheck": [], "projects": []};
+const BUILTIN={
+  "asof": "",
+  "source": {
+    "bi": "",
+    "projects": ""
+  },
+  "network": {
+    "stores7": 0,
+    "asof": "",
+    "start": "",
+    "stores": [],
+    "cups": [],
+    "weekday": []
+  },
+  "excluded": [],
+  "tempCheck": [],
+  "projects": []
+};
 // 浏览器不让存（隐私模式、预览窗口）时退回到页面内存，功能照常，只是关掉就没了
 const LS=(()=>{
   let disk;

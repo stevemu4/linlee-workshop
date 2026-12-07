@@ -69,7 +69,7 @@ function ProjectLibrary({user}:{user:Account}){
    if(!alive.current){next.stop();return;}
    active.current?.stop();
    active.current=next;
-   const available=projectTools(value.project),tool=['calculator','briefing','copydesk'].includes(preferred)?preferred:available[0];
+   const available=projectTools(value.project),tool=['calculator','briefing','copydesk','merch'].includes(preferred)?preferred:available[0];
    if(/^#campaign(?:[/?]|$)/.test(location.hash))returnRoute.current=location.hash;
    setInitialTool(tool);history.replaceState(null,'',location.pathname+location.search+'#'+tool+'/p/'+encodeURIComponent(value.remoteId));
    const s=next.state();remember(s);setStatus(s);setEditor(next);hide();setError('');
@@ -95,7 +95,7 @@ function ProjectLibrary({user}:{user:Account}){
        if(!saved)return;
        const route=location.hash;
        const callback=new URLSearchParams(location.search).has('feishu');
-       const toolRoute=/^#(calculator|briefing|copydesk)(?:$|\/p\/)/.test(route);
+       const toolRoute=/^#(calculator|briefing|copydesk|merch)(?:$|\/p\/)/.test(route);
        if(!callback && (!toolRoute || (saved.projectRoute && !route.endsWith('/p/'+encodeURIComponent(saved.id))))){remember(null);return;}
        if(typeof saved.returnRoute==='string' && /^#campaign(?:[/?]|$)/.test(saved.returnRoute))returnRoute.current=saved.returnRoute;
        if(saved.hint?.id===saved.id && validToolProject(saved.hint))selectHint(saved.hint);
