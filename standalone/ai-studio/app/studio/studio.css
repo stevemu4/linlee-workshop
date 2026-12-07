@@ -1,0 +1,44 @@
+.studio-page{padding:clamp(16px,3vh,36px) clamp(12px,4vw,60px);color:var(--ink);background:var(--paper);font-family:var(--font-body)}
+.studio-shell{width:min(1060px,100%);height:clamp(550px,calc(100dvh - 150px),880px);margin:auto;background:var(--surface);border:1px solid var(--line);border-radius:22px;display:flex;flex-direction:column;overflow:hidden;position:relative;box-shadow:0 14px 44px #16241b08}
+.studio-page button{font-family:inherit;cursor:pointer}
+.studio-page button:focus-visible,.studio-form:focus-within{outline:2px solid var(--green-ink);outline-offset:2px}
+.studio-bar,.studio-name,.studio-controls,.studio-actions,.studio-speaker,.studio-starters button,.studio-controls button,.studio-actions button{display:flex;align-items:center}
+.studio-bar{padding:18px clamp(18px,3.5vw,40px);gap:14px;border-bottom:1px solid var(--line)}
+.studio-name{gap:10px}.studio-name svg,.studio-speaker svg{color:var(--green-ink)}
+.studio-name h1{font-size:20px;letter-spacing:-.04em;line-height:1.35;margin:0}
+.studio-status{margin-left:auto;color:var(--muted);font-size:12px}
+.studio-stream{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
+.studio-welcome{display:grid;grid-template-columns:1.2fr .8fr;align-items:center;max-width:880px;min-height:100%;gap:clamp(20px,5vw,80px);padding:30px 28px;margin:auto}
+.studio-intro h2{font-weight:700;font-size:clamp(27px,3vw,43px);letter-spacing:-.065em;line-height:1.2;margin:0 0 14px}.studio-intro p{font-size:15px;line-height:1.8;color:var(--muted);margin:0}
+.studio-starters{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin-top:26px}
+.studio-starters button,.studio-follow button,.studio-actions button{background:var(--surface);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:9px 12px;font-size:13px;gap:9px}
+.studio-starters button svg:first-child{color:var(--green-ink)}.studio-starters button svg:last-child{color:var(--faint);margin-left:12px}
+.studio-starters button:hover,.studio-follow button:hover,.studio-actions button:hover{background:var(--sunk);border-color:var(--line-strong)}
+.studio-specimen{justify-self:center;text-align:center;transform:rotate(4deg);width:min(100%,218px);background:#fbf9ec;padding:9px 9px 6px;box-shadow:4px 10px 20px #20362420;border:1px solid #dbddd0}
+.studio-specimen span{color:#395039;font-size:10px;line-height:20px;letter-spacing:.08em}
+.studio-art canvas{display:block;width:100%;height:auto}.studio-response .studio-art{display:table;max-width:100%;margin-top:12px}
+.studio-response .studio-art canvas{max-height:330px;width:auto;max-width:100%;object-fit:contain;object-position:left;border-radius:8px}
+.studio-art button{background:var(--sunk);color:var(--ink);font-size:12px;padding:7px 12px;border-radius:8px;margin-top:8px}
+.studio-form,.studio-thread,.studio-actions{width:min(844px,calc(100% - 40px));margin:0 auto}
+.studio-form{border:1px solid var(--line-strong);background:var(--surface);padding:14px;border-radius:16px;box-shadow:0 4px 16px #16241b08}
+.studio-form textarea{font:inherit;font-size:15px;line-height:1.6;color:var(--ink);outline:0;border:0;resize:none;background:transparent;width:100%;padding:0 2px}
+.studio-form textarea::placeholder{color:var(--muted)}.studio-controls{gap:10px;margin-top:4px}
+.studio-controls span{margin-left:auto;font-size:11px;color:var(--muted)}
+.studio-controls button{justify-content:center;gap:6px}.studio-image-mode{border:1px solid var(--line);border-radius:999px;padding:6px 11px;background:var(--surface);color:var(--muted);font-size:12px}.studio-image-mode[aria-pressed=true]{background:var(--green-soft);border-color:var(--green-ink);color:var(--green-ink)}
+.studio-send{width:36px;height:36px;border-radius:50%;color:var(--surface);background:var(--ink)}.studio-send:disabled{background:var(--sunk);color:var(--faint);cursor:default}
+.studio-note{text-align:center;font-size:11px;line-height:1.4;color:var(--muted);margin:9px 12px 14px}
+.studio-actions{justify-content:flex-end;gap:8px;padding:9px 0 0;font-size:12px}.studio-actions button{padding:5px 10px}
+.studio-thread{padding:15px 0 20px}.studio-turn{display:flow-root;margin-bottom:18px}.studio-user{margin:0 0 18px auto;width:fit-content;max-width:85%;background:var(--sunk);color:var(--ink);border-radius:15px 15px 3px 15px;padding:11px 15px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
+.studio-speaker{font-size:12px;font-weight:650;gap:7px;color:var(--green-ink)}.studio-response p{color:var(--ink);font-size:14px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere;margin:7px 0}
+.studio-follow{display:flex;flex-wrap:wrap;gap:7px}.studio-follow button{font-size:12px;padding:6px 10px}
+.studio-sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+@media(max-width:850px){.workshop-nav button{padding-inline:7px}}
+@media(max-width:650px){.studio-page{padding:8px}.studio-shell{border-radius:15px;height:calc(100dvh - 134px);min-height:370px}.studio-bar{padding:13px 14px}.studio-name h1{font-size:17px}.studio-status{font-size:10px}.studio-welcome{gap:12px;grid-template-columns:minmax(0,1fr) 82px;padding:18px}.studio-specimen{padding:4px}.studio-specimen span{display:none}.studio-intro p{font-size:13px}.studio-starters{margin-top:13px;gap:6px}.studio-starters button{font-size:12px;padding:6px 9px}.studio-starters button svg:last-child{margin-left:0}.studio-form,.studio-actions,.studio-thread{width:calc(100% - 24px)}.studio-form{padding:10px}.studio-note{margin:6px}.studio-controls span{visibility:hidden}.workshop-nav{min-width:0}.workshop-nav button{padding-inline:3px;gap:3px}.workshop-nav button svg{width:13px}}
+@media(max-width:380px){.workshop-nav button svg{display:none}.studio-specimen{display:none}.studio-welcome{display:block;align-content:center}}
+@media (min-width:651px) and (max-width:1040px){.studio-shell{height:calc(100dvh - 170px)}}
+.studio-settings{display:flex;align-items:end;gap:12px;flex-wrap:wrap;min-width:0}
+.studio-settings label{display:grid;gap:2px;font-size:11px;color:var(--muted)}
+.studio-settings select{max-width:100%;font:inherit;font-size:13px;color:var(--ink);background:var(--sunk);border:1px solid var(--line);border-radius:8px;padding:5px 3px;cursor:pointer}
+.studio-controls .studio-send{flex:none;margin-left:auto;align-self:end}
+.studio-speaker small{font-size:11px;color:var(--muted);font-weight:400}
+@media(max-width:650px){.studio-settings{gap:5px}.studio-settings select{font-size:12px}.studio-controls{gap:4px}}
